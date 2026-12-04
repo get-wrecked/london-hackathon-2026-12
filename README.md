@@ -124,7 +124,7 @@ Start a new session after installing.
 
 ## Try it
 
-The [`starter`](starter) folder has a tiny browser game, Flag Run. Serve it from this folder, to this computer only:
+The [`starter`](starter) folder has two tiny browser games. Serve them from this folder, to this computer only:
 
 ```bash
 python3 -m http.server 5173 --bind 127.0.0.1 --directory starter
@@ -132,11 +132,15 @@ python3 -m http.server 5173 --bind 127.0.0.1 --directory starter
 
 `--bind 127.0.0.1` matters on a shared network: without it, anyone on the same Wi-Fi can open what you serve. On Windows the command may be `py` in place of `python3`.
 
-Then, in a session opened in this folder, ask your agent:
+**First, Flag Run,** at `localhost:5173`: a blue square that moves with the keyboard, and a flag to reach. In a session opened in this folder, ask your agent:
 
 > Have GI play the web game at localhost:5173. The goal is to move the blue square onto the green flag, with W, A, S and D. Give it a 5 minute limit, check on it every 20 seconds, and tell me the score each time.
 
 GI's keys and mouse go to the game's own page, in a browser window gi-remote opens for it. Your keyboard and mouse stay yours, and the window can sit behind your other apps.
+
+**Second, Target Range,** at `localhost:5173/target-range.html`: three targets to shoot with the mouse. Aiming and clicking is what GI does best, so this is the one to watch. Ask:
+
+> Now have GI play the web game at localhost:5173/target-range.html. It is a target range: move the pointer onto a red and white target and click to shoot it. Tell GI the left mouse button shoots. Give it a 5 minute limit, check on it every 20 seconds, and tell me the hits and shots each time.
 
 [`starter/README.md`](starter/README.md) has more to ask for, and how to point GI at a game of your own.
 

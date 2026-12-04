@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Target Range</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101820; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// A test page for gi-remote: three targets to shoot. Move the pointer onto
+// one and click. The top line counts what the page was sent (clicks, and
+// pointer moves), so a screenshot shows whether input is arriving.
+const c = document.getElementById('c'), g = c.getContext('2d');
+const W = 1280, H = 720, R = 44, COUNT = 3;
+const TOP = 40, BOTTOM = 44;            // the strips the two lines of text are in
+let hits = 0, shots = 0, moves = 0, last = 'none';
+let pointer = null;                     // where the pointer was last seen
+let marks = [];                         // where recent shots landed, fading
+const targets = [];
+
+// A place for a target: inside the field, and clear of the others and of
+// the pointer, so the next one is never already under the crosshair.
+function place() {
+  for (let tries = 0; tries < 200; tries++) {
+    const x = R + 20 + Math.random() * (W - 2 * R - 40);
+    const y = TOP + R + 20 + Math.random() * (H - TOP - BOTTOM - 2 * R - 40);
+    const clear = targets.every(t => Math.hypot(t.x - x, t.y - y) > 3 * R)
+      && (!pointer || Math.hypot(pointer.x - x, pointer.y - y) > 3 * R);
+    if (clear) return { x, y };
+  }
+  return { x: W / 2, y: H / 2 };
+}
+for (let i = 0; i < COUNT; i++) targets.push(place());
+
+// The pointer's place on the canvas, whatever size the page is shown at.
+function at(e) {
+  const box = c.getBoundingClientRect();
+  return { x: (e.clientX - box.left) * W / box.width, y: (e.clientY - box.top) * H / box.height };
+}
+addEventListener('mousemove', e => { pointer = at(e); moves++; });
+addEventListener('mousedown', e => {
+  if (e.button !== 0) return;           // the left button shoots, and only it
+  pointer = at(e);
+  shots++;
+  const i = targets.findIndex(t => Math.hypot(t.x - pointer.x, t.y - pointer.y) <= R);
+  if (i >= 0) {
+    hits++;
+    last = 'hit';
+    targets.splice(i, 1);
+    targets.push(place());
+  } else {
+    last = 'miss';
+  }
+  marks.push({ x: pointer.x, y: pointer.y, hit: i >= 0, at: performance.now() });
+});
+
+function target(t) {
+  const rings = [[R, '#e5484d'], [R * 0.68, '#f4f4f4'], [R * 0.4, '#e5484d'], [R * 0.14, '#f4f4f4']];
+  for (const [r, colour] of rings) {
+    g.beginPath(); g.arc(t.x, t.y, r, 0, Math.PI * 2); g.fillStyle = colour; g.fill();
+  }
+}
+function frame(now) {
+  g.fillStyle = '#101820'; g.fillRect(0, 0, W, H);
+  targets.forEach(target);
+  // Where recent shots landed: green for a hit, grey for a miss.
+  marks = marks.filter(m => now - m.at < 700);
+  for (const m of marks) {
+    g.globalAlpha = 1 - (now - m.at) / 700;
+    g.strokeStyle = m.hit ? '#2fbf71' : '#8b98a5'; g.lineWidth = 4;
+    g.beginPath(); g.arc(m.x, m.y, 14 + (now - m.at) / 25, 0, Math.PI * 2); g.stroke();
+  }
+  g.globalAlpha = 1;
+  // A crosshair where the pointer is, so the aim shows in a picture.
+  if (pointer) {
+    g.strokeStyle = '#ffd60a'; g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(pointer.x - 16, pointer.y); g.lineTo(pointer.x - 5, pointer.y);
+    g.moveTo(pointer.x + 5, pointer.y); g.lineTo(pointer.x + 16, pointer.y);
+    g.moveTo(pointer.x, pointer.y - 16); g.lineTo(pointer.x, pointer.y - 5);
+    g.moveTo(pointer.x, pointer.y + 5); g.lineTo(pointer.x, pointer.y + 16);
+    g.stroke();
+  }
+  g.fillStyle = '#1b2a38'; g.fillRect(0, 0, W, TOP);
+  g.fillStyle = '#e8eef4'; g.font = '22px system-ui, sans-serif'; g.textBaseline = 'middle';
+  g.fillText(`Target Range   hits ${hits}   shots ${shots}   moves ${moves}   last ${last}`, 16, TOP / 2);
+  g.font = '18px system-ui, sans-serif';
+  g.fillText('Shoot the targets: move the pointer onto one and click', 16, H - 18);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
