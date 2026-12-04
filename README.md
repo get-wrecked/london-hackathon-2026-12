@@ -144,6 +144,8 @@ GI's keys and mouse go to the game's own page, in a browser window gi-remote ope
 
 [`starter/README.md`](starter/README.md) has more to ask for, and how to point GI at a game of your own.
 
+**Then, a task of several steps.** [`tidy-bot`](tidy-bot) is a small 3D game where a robot sorts coloured balls into bins, with a *director*: a script that reads the game's state and prompts GI one step at a time. On one prompt GI sorts at about chance; directed, it gets most balls into the right bin. Its README has how to run it, and why each step is worded as it is.
+
 ## Without an agent
 
 Everything the agent does is a command you can type:

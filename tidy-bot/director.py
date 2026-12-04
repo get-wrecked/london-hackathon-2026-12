@@ -1,0 +1,79 @@
+"""A director for Tidy Bot: it prompts GI one step at a time, the moment the
+game's state says the step has changed.
+
+    python3 director.py <gi-remote> <seconds> [state url]
+
+One prompt for a whole task ("Pick up the balls and put each in the bin of
+its colour") sorts at about chance. A director gets most balls into the right
+bin, because it follows what earlier tests of GI found works:
+
+- One step a prompt, named by colour, with the verb first: "Pick up the red
+  ball", then "Carry the ball to the red bin".
+- Sent at once when the step changes: a second late loses a third of the gain.
+- Said again every few seconds, in a second wording so that it counts as a
+  change: a standing prompt fades.
+- One target until that step is done: switching the ball asked for every time
+  another one comes nearer makes it dither.
+
+The game tells the director where things stand: the page posts its state to
+the server that serves it (`serve.py`), and the director reads it from there.
+Any game can do the same with a few lines.
+
+It prints each new step with the time, and the game's counts at the end."""
+import json, math, subprocess, sys, time, urllib.request
+
+gi_remote, seconds = sys.argv[1], float(sys.argv[2])
+url = sys.argv[3] if len(sys.argv) > 3 else "http://127.0.0.1:5174/state"
+SAY_AGAIN = 4.0     # seconds between saying the same step again
+LOOK = 0.15         # seconds between reads of the game's state
+
+
+def read_state():
+    with urllib.request.urlopen(url, timeout=2) as r:
+        return json.load(r)
+
+
+def prompt(text):
+    subprocess.run([gi_remote, "prompt", text], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+target = None       # the colour of the ball asked for, until one is picked up
+
+
+def next_step(s):
+    """The step the game is at, as two wordings of the same prompt."""
+    global target
+    if s.get("holding"):
+        target = None
+        c = s["holding"]
+        return (f"Carry the ball to the {c} bin", f"Drop the ball in the {c} bin")
+    balls = s.get("balls") or []
+    if not any(b["colour"] == target for b in balls):
+        # Choose the nearest ball, and keep to it until something is picked up.
+        bx, by = s["bot"]["x"], s["bot"]["y"]
+        target = min(balls, key=lambda b: math.hypot(b["x"] - bx, b["y"] - by))["colour"] if balls else None
+    if not target:
+        return ("Walk around the room", "Walk around the room")
+    return (f"Pick up the {target} ball", f"Move toward the {target} ball")
+
+
+start = time.time()
+step, said, last = None, 0, 0.0
+while time.time() - start < seconds:
+    try:
+        s = read_state()
+    except Exception:
+        time.sleep(LOOK)
+        continue
+    words, now = next_step(s), time.time()
+    if words != step:                       # a new step: say it now
+        step, said, last = words, 0, now
+        prompt(words[0])
+        print(f"{now - start:5.1f}s  {words[0]}", flush=True)
+    elif now - last >= SAY_AGAIN:           # the same step: say it again, the other way
+        said ^= 1
+        prompt(words[said]); last = now
+    time.sleep(LOOK)
+
+end = read_state()
+print("end:", json.dumps({k: end.get(k) for k in ("sorted", "wrong", "picked", "keys", "holding")}))

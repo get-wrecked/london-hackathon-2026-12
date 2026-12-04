@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidy Bot</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #cfd8e3; overflow: hidden; }
+  canvas { position: absolute; inset: 0; display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="gl" width="1280" height="720"></canvas>
+<canvas id="hud" width="1280" height="720"></canvas>
+<script>
+// Tidy Bot in 3D: a robot tidies coloured balls into
+// the bin of their colour. W A S D move it in screen directions (W away from
+// the camera). Walking into a ball picks it up; walking onto a bin's mat with
+// a ball puts it in. No key does either.
+//
+// Chosen from earlier tests of GI: keys that mean screen directions
+// (turning to steer failed there), a camera that never turns and looks down at
+// about 40 degrees (it walks by itself at 45 or less), every bin on the far
+// wall and every ball in front of the camera (a ball behind it is mostly not
+// found), and four plain colours (the words it binds best).
+//
+// The page reports its state to the server it came from, so a director can
+// send each step's prompt the moment the step changes.
+
+// ---------- the game, in metres: x to the right, z towards the camera ----------
+const COLOURS = { red: [0.9, 0.28, 0.3], blue: [0.24, 0.55, 0.99], yellow: [0.96, 0.77, 0.0], green: [0.18, 0.75, 0.44] };
+const NAMES = Object.keys(COLOURS);
+const ROOM = { x: 7, zFar: -5, zNear: 5 };
+const SPEED = 3.0, BOT = 0.38, BALL = 0.25;
+const bot = { x: 0, z: 2.5, fx: 0, fz: -1 };
+let holding = null, sorted = 0, wrong = 0, picked = 0, keys = 0;
+
+// The bins stand along the far wall, in a shuffled order, each with a mat in front.
+const order = NAMES.slice().sort(() => Math.random() - 0.5);
+const bins = order.map((colour, i) => ({ colour, x: -5.25 + i * 3.5, z: -4.4, mz: -3.15 }));
+
+const balls = [];
+function spot() {
+  for (let tries = 0; tries < 300; tries++) {
+    const x = -5.5 + Math.random() * 11, z = -1.6 + Math.random() * 5.4;
+    if (Math.hypot(x - bot.x, z - bot.z) > 1.6 && balls.every(b => Math.hypot(b.x - x, b.z - z) > 1.3)) return { x, z };
+  }
+  return { x: 4, z: 2 };
+}
+for (const colour of NAMES) balls.push({ colour, ...spot() });
+
+const held = new Set();
+const steer = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0],
+                ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+addEventListener('keydown', e => {
+  // Only the game's own keys are the game's; anything else is the browser's.
+  if (!(e.code in steer) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!e.repeat) keys++;
+  held.add(e.code);
+  e.preventDefault();
+});
+addEventListener('keyup', e => { held.delete(e.code); });
+addEventListener('blur', () => held.clear());
+document.addEventListener('visibilitychange', () => { if (document.hidden) held.clear(); });
+
+function step(dt) {
+  let mx = 0, mz = 0;
+  for (const code of held) { mx += steer[code][0]; mz += steer[code][1]; }
+  const m = Math.hypot(mx, mz);
+  if (m) {
+    bot.fx = mx / m; bot.fz = mz / m;
+    bot.x = Math.max(-ROOM.x + 0.6, Math.min(ROOM.x - 0.6, bot.x + bot.fx * SPEED * dt));
+    bot.z = Math.max(-3.65, Math.min(ROOM.zNear - 0.6, bot.z + bot.fz * SPEED * dt));
+  }
+  // Walking into a ball with empty hands picks it up.
+  if (!holding) {
+    const i = balls.findIndex(b => Math.hypot(b.x - bot.x, b.z - bot.z) < BOT + BALL);
+    if (i >= 0) { holding = balls[i].colour; balls.splice(i, 1); picked++; changed = true; }
+  }
+  // Walking onto a mat, or up to a bin, with a ball puts it in; a new ball of
+  // that colour rolls out somewhere in the middle.
+  if (holding) {
+    const bin = bins.find(b => Math.abs(b.x - bot.x) < 0.85 && bot.z < b.mz + 0.6);
+    if (bin) {
+      if (bin.colour === holding) sorted++; else wrong++;
+      balls.push({ colour: holding, ...spot() }); holding = null; changed = true;
+    }
+  }
+}
+
+// The state, for a director: what the bot holds and where everything is.
+let lastReport = 0, changed = true;
+function report(now) {
+  if (!changed && now - lastReport < 1000) return;
+  changed = false; lastReport = now;
+  const r = v => Math.round(v * 100) / 100;
+  const state = { holding, sorted, wrong, picked, keys, bot: { x: r(bot.x), y: r(bot.z) },
+    balls: balls.map(b => ({ colour: b.colour, x: r(b.x), y: r(b.z) })) };
+  fetch('/state', { method: 'POST', body: JSON.stringify(state) }).catch(() => {});
+}
+
+// ---------- a small WebGL renderer: boxes, spheres and discs, lit from above ----------
+const gl = document.getElementById('gl').getContext('webgl', { antialias: true });
+const VS = `attribute vec3 p; attribute vec3 n; uniform mat4 vp, m; varying vec3 vn;
+  void main() { vn = mat3(m) * n; gl_Position = vp * m * vec4(p, 1.0); }`;
+const FS = `precision mediump float; varying vec3 vn; uniform vec3 colour; uniform float unlit;
+  void main() { float d = max(dot(normalize(vn), normalize(vec3(-0.35, 1.0, 0.55))), 0.0);
+    gl_FragColor = vec4(colour * mix(0.5 + 0.55 * d, 1.0, unlit), 1.0); }`;
+function shader(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+const loc = { p: gl.getAttribLocation(prog, 'p'), n: gl.getAttribLocation(prog, 'n'),
+  vp: gl.getUniformLocation(prog, 'vp'), m: gl.getUniformLocation(prog, 'm'),
+  colour: gl.getUniformLocation(prog, 'colour'), unlit: gl.getUniformLocation(prog, 'unlit') };
+
+function mesh(verts, idx) {   // verts: x y z nx ny nz ...
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  return { vb, ib, count: idx.length };
+}
+const BOX = (() => {   // a unit cube about the origin
+  const v = [], i = [];
+  const faces = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]];
+  for (const [nx, ny, nz] of faces) {
+    const u = ny ? [1, 0, 0] : [0, 1, 0], w = [ny * u[2] - nz * u[1], nz * u[0] - nx * u[2], nx * u[1] - ny * u[0]];
+    const base = v.length / 6;
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
+      v.push(nx * 0.5 + (u[0] * a + w[0] * b) * 0.5, ny * 0.5 + (u[1] * a + w[1] * b) * 0.5, nz * 0.5 + (u[2] * a + w[2] * b) * 0.5, nx, ny, nz);
+    i.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  return mesh(v, i);
+})();
+const SPHERE = (() => {   // a unit sphere, radius 1
+  const v = [], i = [], R = 12, S = 18;
+  for (let r = 0; r <= R; r++) for (let s = 0; s <= S; s++) {
+    const t = r / R * Math.PI, f = s / S * Math.PI * 2;
+    const x = Math.sin(t) * Math.cos(f), y = Math.cos(t), z = Math.sin(t) * Math.sin(f);
+    v.push(x, y, z, x, y, z);
+  }
+  for (let r = 0; r < R; r++) for (let s = 0; s < S; s++) {
+    const a = r * (S + 1) + s, b = a + S + 1;
+    i.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  return mesh(v, i);
+})();
+const DISC = (() => {   // a flat disc of radius 1, facing up
+  const v = [0, 0, 0, 0, 1, 0], i = [], N = 24;
+  for (let k = 0; k <= N; k++) { const a = k / N * Math.PI * 2; v.push(Math.cos(a), 0, Math.sin(a), 0, 1, 0); }
+  for (let k = 1; k <= N; k++) i.push(0, k + 1, k);
+  return mesh(v, i);
+})();
+
+function perspective(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+}
+function lookAt(e, c) {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const norm = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const z = norm(sub(e, c)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1];
+}
+function mul(a, b) {
+  const o = new Array(16).fill(0);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k];
+  return o;
+}
+// Place, turn about the vertical, and size a mesh.
+function model(x, y, z, sx, sy, sz, ry = 0) {
+  const c = Math.cos(ry), s = Math.sin(ry);
+  return [c * sx, 0, -s * sx, 0, 0, sy, 0, 0, s * sz, 0, c * sz, 0, x, y, z, 1];
+}
+function draw(m, colour, mat, unlit = 0) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+  gl.vertexAttribPointer(loc.p, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(loc.p);
+  gl.vertexAttribPointer(loc.n, 3, gl.FLOAT, false, 24, 12); gl.enableVertexAttribArray(loc.n);
+  gl.uniformMatrix4fv(loc.m, false, mat); gl.uniform3fv(loc.colour, colour); gl.uniform1f(loc.unlit, unlit);
+  gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
+}
+const tint = (c, k) => c.map(v => v + (1 - v) * k);
+const SHADOW = [0.55, 0.53, 0.5];
+
+function render() {
+  gl.viewport(0, 0, 1280, 720);
+  gl.clearColor(0.81, 0.85, 0.89, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+  // The camera never turns: it looks at the far wall from behind the room,
+  // down at about 40 degrees, and leans a little towards the bot.
+  const tx = bot.x * 0.35, tz = 0.4 + (bot.z - 0.4) * 0.25;
+  gl.uniformMatrix4fv(loc.vp, false, mul(perspective(0.9, 1280 / 720, 0.1, 100), lookAt([tx, 7.4, tz + 8.4], [tx, 0, tz - 0.6])));
+
+  // Floor in tiles, so the distance shows; low walls round the room.
+  for (let x = -ROOM.x; x < ROOM.x; x++) for (let z = ROOM.zFar; z < ROOM.zNear; z++)
+    draw(BOX, (x + z) & 1 ? [0.86, 0.83, 0.78] : [0.9, 0.87, 0.82], model(x + 0.5, -0.05, z + 0.5, 1, 0.1, 1));
+  const WALL = [0.74, 0.77, 0.82];
+  draw(BOX, WALL, model(0, 0.35, ROOM.zFar - 0.1, ROOM.x * 2 + 0.4, 0.7, 0.2));
+  draw(BOX, WALL, model(-ROOM.x - 0.1, 0.35, 0, 0.2, 0.7, 10.2));
+  draw(BOX, WALL, model(ROOM.x + 0.1, 0.35, 0, 0.2, 0.7, 10.2));
+
+  for (const b of bins) {
+    draw(BOX, tint(COLOURS[b.colour], 0.55), model(b.x, 0.011, b.mz, 1.5, 0.02, 1.2));
+    draw(BOX, COLOURS[b.colour], model(b.x, 0.5, b.z, 1.0, 1.0, 1.0));
+    draw(BOX, COLOURS[b.colour].map(v => v * 0.45), model(b.x, 1.005, b.z, 0.78, 0.02, 0.78), 1);
+  }
+  for (const b of balls) {
+    draw(DISC, SHADOW, model(b.x, 0.012, b.z, BALL * 1.05, 1, BALL * 1.05), 1);
+    draw(SPHERE, COLOURS[b.colour], model(b.x, BALL, b.z, BALL, BALL, BALL));
+  }
+  // The bot: a body, a head, and a visor that faces the way it goes.
+  const ry = Math.atan2(-bot.fz, bot.fx);
+  draw(DISC, SHADOW, model(bot.x, 0.012, bot.z, 0.48, 1, 0.48), 1);
+  draw(BOX, [0.36, 0.39, 0.44], model(bot.x, 0.42, bot.z, 0.72, 0.72, 0.72, ry));
+  draw(BOX, [0.79, 0.82, 0.86], model(bot.x, 0.98, bot.z, 0.52, 0.4, 0.52, ry));
+  draw(BOX, [0.5, 0.88, 1.0], model(bot.x + bot.fx * 0.27, 1.0, bot.z + bot.fz * 0.27, 0.06, 0.13, 0.36, ry), 1);
+  if (holding) draw(SPHERE, COLOURS[holding], model(bot.x, 1.5, bot.z, BALL, BALL, BALL));
+}
+
+// ---------- the line of text at the top and the hint at the bottom ----------
+const hud = document.getElementById('hud').getContext('2d');
+function text() {
+  hud.clearRect(0, 0, 1280, 720);
+  hud.fillStyle = '#2a3440'; hud.fillRect(0, 0, 1280, 40);
+  hud.fillStyle = '#f2f5f8'; hud.font = '22px system-ui, sans-serif'; hud.textBaseline = 'middle';
+  hud.fillText(`Tidy Bot   sorted ${sorted}   wrong bin ${wrong}   picked ${picked}   holding ${holding || 'nothing'}   keys ${keys}`, 16, 20);
+  hud.fillStyle = 'rgba(42,52,64,0.8)'; hud.fillRect(0, 680, 1280, 40);
+  hud.fillStyle = '#f2f5f8'; hud.font = '18px system-ui, sans-serif';
+  hud.fillText('Walk into a ball to pick it up, then onto the mat of the bin of its colour', 16, 700);
+}
+
+let before = performance.now();
+function frame(now) {
+  step(Math.min(0.05, (now - before) / 1000)); before = now;
+  render(); text(); report(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
