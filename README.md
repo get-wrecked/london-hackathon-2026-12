@@ -9,7 +9,7 @@ This repository has what you need to try it: the `gi-remote` program, the plugin
 ## What you need
 
 - A Mac with Apple Silicon, or a Windows PC (x64).
-- A GI API key. **TODO: say how participants get one.**
+- A GI API key of your own. Every participant gets one from the organisers: ask them if you don't have yours yet.
 - Claude Code or Codex.
 - For browser games: Chrome, Edge, Chromium or Brave installed.
 
@@ -159,6 +159,7 @@ gi-remote run
 ## What to know
 
 - **What leaves your computer.** While GI plays, pictures of the game it plays are sent to GI under your key. No picture is sent until a run starts, and none of your other windows.
+- **Your key is yours.** It is one key for each participant. What GI plays under it is sent to GI in your name, so don't share it, don't paste it into a chat with your agent, and don't use anyone else's.
 - **Whose key is used.** gi-remote takes the key from the `.env` in the folder it is started in, or the nearest one above it inside your home folder. Your agent tells you which file it was before the first run. If you open an agent in a project you downloaded from someone else, check that file is yours.
 - **Play a window or a browser game, not the whole screen.** With the whole screen, GI's input goes to whichever app is in front.
 - **GI stops when you say.** Ask the agent to pause or stop, or run `gi-remote pause` or `gi-remote quit` yourself.
