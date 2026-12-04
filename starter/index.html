@@ -25,6 +25,10 @@ const moves = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1]
 addEventListener('keydown', e => { if (!e.repeat) { keys++; last = e.code; } held.add(e.code); e.preventDefault(); });
 addEventListener('keyup', e => { held.delete(e.code); });
 addEventListener('mousedown', () => { clicks++; });
+// A key let go while another window has focus sends no keyup here, and would
+// stay held: let go of everything when the page loses focus or is hidden.
+addEventListener('blur', () => held.clear());
+document.addEventListener('visibilitychange', () => { if (document.hidden) held.clear(); });
 let before = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - before) / 1000); before = now;

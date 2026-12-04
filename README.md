@@ -13,13 +13,25 @@ This repository has what you need to try it: the `gi-remote` program, the plugin
 - Claude Code or Codex.
 - For browser games: Chrome, Edge, Chromium or Brave installed.
 
-## Set up, in five steps
+## Set up, in six steps
 
-### 1. Download gi-remote
+### 1. Get this repository
+
+```bash
+git clone git@github.com:get-wrecked/london-hackathon-2026-12.git
+```
+
+```bash
+cd london-hackathon-2026-12
+```
+
+Over HTTPS the address is `https://github.com/get-wrecked/london-hackathon-2026-12.git`. The rest of this page is written from that folder: it has the starter game, it is where your key goes, and it is the folder to open your agent in.
+
+### 2. Download gi-remote
 
 Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`. Unzip it. Inside are the program, its full guide (`README.md`) and an example actions file.
 
-### 2. Put it where your tools find it
+### 3. Put it where your tools find it
 
 **macOS.** The program isn't notarized, so clear the mark macOS puts on a download, then move it to a folder on your `PATH`:
 
@@ -39,23 +51,30 @@ Check it:
 gi-remote --version
 ```
 
-### 3. Allow it to see the screen (macOS)
+### 4. Allow it to see the screen (macOS)
 
 In **System Settings > Privacy & Security**, give the app you run your agent in (Terminal, iTerm, the Claude or ChatGPT app) **Screen Recording**. Quit and reopen that app afterwards.
 
 Browser games need nothing more. For any other game, give the same app **Accessibility** too, so GI's keys and mouse reach the game.
 
-### 4. Give it your key
+### 5. Give it your key
 
-In the folder you will work in, make a file named `.env`:
+In this folder, the top of the repository, copy [`.env.example`](.env.example) to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Then put your key in it:
 
 ```text
 GI_API_KEY=your-key
 ```
 
-Keep it out of anything you publish: add `.env` to your `.gitignore`. [`starter/.env.example`](starter/.env.example) is a copy to start from.
+- **Keep `.env` here, at the top, and never inside `starter` or any folder you serve.** A web server hands out every file in the folder it serves, hidden ones too.
+- This repository's `.gitignore` already leaves `.env` out of what you commit. In a project of your own, add it to yours.
 
-### 5. Install the plugin
+### 6. Install the plugin
 
 You need read access to this repository through your git credentials.
 
@@ -85,13 +104,15 @@ Start a new session after installing.
 
 ## Try it
 
-The [`starter`](starter) folder has a tiny browser game, Flag Run. Serve it:
+The [`starter`](starter) folder has a tiny browser game, Flag Run. Serve it from this folder, to this computer only:
 
 ```bash
-cd starter && python3 -m http.server 5173
+python3 -m http.server 5173 --bind 127.0.0.1 --directory starter
 ```
 
-Then, in a session opened in the folder that has your `.env`, ask your agent:
+`--bind 127.0.0.1` matters on a shared network: without it, anyone on the same Wi-Fi can open what you serve. On Windows the command may be `py` in place of `python3`.
+
+Then, in a session opened in this folder, ask your agent:
 
 > Have GI play the web game at localhost:5173. The goal is to move the blue square onto the green flag, with W, A, S and D. Give it a 5 minute limit, check on it every 20 seconds, and tell me the score each time.
 

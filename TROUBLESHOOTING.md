@@ -14,7 +14,7 @@ Most problems show up as one line from gi-remote. If your agent started it, that
 
 | What you see | What it means | What to do |
 | --- | --- | --- |
-| `No GI API key` | No `.env` with `GI_API_KEY` was found from the folder gi-remote was started in. | Put the `.env` in the folder you open your agent in. |
+| `No GI API key` | No `.env` with `GI_API_KEY` was found from the folder gi-remote was started in, or the folders above it. | Put the `.env` at the top of this repository, and open your agent there or in a folder below. |
 | `The key in … was refused` | GI did not accept the key in that file. | Check the key, and that the file named is the one you meant. |
 | `No monitors found` | The screen is locked, or the app you run in has no Screen Recording permission. | Unlock, or grant it in System Settings > Privacy & Security, then quit and reopen the app. |
 | `Could not initialize input` | No Accessibility permission (macOS). | Grant it to the same app. Browser games don't need it. |
