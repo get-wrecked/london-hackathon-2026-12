@@ -29,19 +29,33 @@ Over HTTPS the address is `https://github.com/get-wrecked/london-hackathon-2026-
 
 ### 2. Download gi-remote
 
-Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`. Unzip it. Inside are the program, its full guide (`README.md`) and an example actions file.
+Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`. Unzip it: a double-click in Finder makes a folder named after the zip, beside it, usually in `Downloads`. Inside are the program, its full guide (`README.md`) and an example actions file.
 
 ### 3. Put it where your tools find it
 
-**macOS.** The program isn't notarized, so clear the mark macOS puts on a download, then move it to a folder on your `PATH`:
+**macOS.** These three run in the folder the zip unpacked into, not in this repository. Go there first; for a download from a browser it is usually:
+
+```bash
+cd ~/Downloads/gi-remote-dev-99-macos-arm64
+```
+
+The program isn't notarized, so clear the mark macOS puts on a download:
 
 ```bash
 xattr -d com.apple.quarantine gi-remote
 ```
 
+Then move it to a folder on your `PATH`. `/usr/local/bin` is on it, but a new Mac may not have the folder yet, so make it first:
+
+```bash
+sudo mkdir -p /usr/local/bin
+```
+
 ```bash
 sudo mv gi-remote /usr/local/bin/
 ```
+
+Then come back to this repository's folder for the rest.
 
 **Windows.** Put `gi-remote.exe` in a folder on your `PATH`.
 
