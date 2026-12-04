@@ -33,11 +33,13 @@ Get the zip for your computer from this repository's [Releases](../../releases) 
 
 ### 3. Put it where your tools find it
 
-**macOS.** These three run in the folder the zip unpacked into, not in this repository. Go there first; for a download from a browser it is usually:
+**macOS.** These three run in the folder the zip unpacked into, not in this repository. That folder has the zip's name, whichever version you downloaded. Go there first; for a download from a browser this finds it:
 
 ```bash
-cd ~/Downloads/gi-remote-dev-99-macos-arm64
+cd ~/Downloads/gi-remote-*-macos-arm64
 ```
+
+If that says there is more than one, you have downloaded two versions: name the newer folder in full.
 
 The program isn't notarized, so clear the mark macOS puts on a download:
 

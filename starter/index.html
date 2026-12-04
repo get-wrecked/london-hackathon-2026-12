@@ -22,7 +22,14 @@ const held = new Set();
 const spots = [[1000, 160], [200, 520], [1040, 560], [220, 140], [640, 600], [640, 110]];
 const moves = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1],
                 KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-addEventListener('keydown', e => { if (!e.repeat) { keys++; last = e.code; } held.add(e.code); e.preventDefault(); });
+addEventListener('keydown', e => {
+  // Only the game's own keys are the game's: anything else, and any of them
+  // with Cmd, Ctrl or Alt, is the browser's, such as Tab, reload or a shortcut.
+  if (!(e.code in moves) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!e.repeat) { keys++; last = e.code; }
+  held.add(e.code);
+  e.preventDefault();
+});
 addEventListener('keyup', e => { held.delete(e.code); });
 addEventListener('mousedown', () => { clicks++; });
 // A key let go while another window has focus sends no keyup here, and would
