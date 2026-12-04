@@ -1,0 +1,2 @@
+# Your GI API key. Never commit it.
+.env

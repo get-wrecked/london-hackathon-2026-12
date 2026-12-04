@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flag Run</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101820; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// A test page for gi-remote: a blue square that W A S D or the arrow keys
+// move, and a green flag to reach. The top line counts what the page was
+// sent, so a screenshot shows whether input arrived.
+const c = document.getElementById('c'), g = c.getContext('2d');
+const W = 1280, H = 720, SIZE = 48, SPEED = 260;
+const player = { x: W / 2 - SIZE / 2, y: H / 2 - SIZE / 2 };
+let flag = { x: 1000, y: 160 }, score = 0, keys = 0, clicks = 0, last = 'none';
+const held = new Set();
+const spots = [[1000, 160], [200, 520], [1040, 560], [220, 140], [640, 600], [640, 110]];
+const moves = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1],
+                KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+addEventListener('keydown', e => { if (!e.repeat) { keys++; last = e.code; } held.add(e.code); e.preventDefault(); });
+addEventListener('keyup', e => { held.delete(e.code); });
+addEventListener('mousedown', () => { clicks++; });
+let before = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - before) / 1000); before = now;
+  for (const code of held) {
+    const m = moves[code]; if (!m) continue;
+    player.x = Math.max(0, Math.min(W - SIZE, player.x + m[0] * SPEED * dt));
+    player.y = Math.max(40, Math.min(H - SIZE, player.y + m[1] * SPEED * dt));
+  }
+  if (Math.abs(player.x - flag.x) < SIZE && Math.abs(player.y - flag.y) < SIZE) {
+    score++; const s = spots[score % spots.length]; flag = { x: s[0], y: s[1] };
+  }
+  g.fillStyle = '#101820'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1b2a38'; g.fillRect(0, 0, W, 40);
+  g.fillStyle = '#e8eef4'; g.font = '22px system-ui, sans-serif'; g.textBaseline = 'middle';
+  g.fillText(`Flag Run   score ${score}   keys ${keys}   clicks ${clicks}   last ${last}`, 16, 20);
+  g.fillStyle = '#2fbf71'; g.fillRect(flag.x, flag.y, SIZE, SIZE);
+  g.fillStyle = '#0b3d20'; g.font = 'bold 20px system-ui, sans-serif'; g.fillText('FLAG', flag.x - 2, flag.y + SIZE + 14);
+  g.fillStyle = '#3d8bfd'; g.fillRect(player.x, player.y, SIZE, SIZE);
+  g.fillStyle = '#e8eef4'; g.font = '18px system-ui, sans-serif';
+  g.fillText('Move the blue square onto the green flag: W A S D or the arrow keys', 16, H - 18);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

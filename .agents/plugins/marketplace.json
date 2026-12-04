@@ -1,0 +1,20 @@
+{
+  "name": "medal-gi",
+  "interface": {
+    "displayName": "Medal GI"
+  },
+  "plugins": [
+    {
+      "name": "gi-remote",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

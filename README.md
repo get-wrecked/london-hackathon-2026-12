@@ -1,2 +1,125 @@
-# london-hackathon-2026-12
-Temporary repo for the London hackathon, December 2026. To be deleted after the event.
+# GI at the London hackathon
+
+GI is a model that plays games in real time: it watches a game and sends keys and mouse input, following a short prompt. `gi-remote` runs it on your computer, and a plugin lets Claude Code or Codex drive it for you: start GI on a game, tell it what to do, look at what happened, and step in where GI can't.
+
+This repository has what you need to try it: the `gi-remote` program, the plugin, and a small browser game to start on.
+
+> Temporary repository for the hackathon. It will be deleted after the event.
+
+## What you need
+
+- A Mac with Apple Silicon, or a Windows PC (x64).
+- A GI API key. **TODO: say how participants get one.**
+- Claude Code or Codex.
+- For browser games: Chrome, Edge, Chromium or Brave installed.
+
+## Set up, in five steps
+
+### 1. Download gi-remote
+
+Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`. Unzip it. Inside are the program, its full guide (`README.md`) and an example actions file.
+
+### 2. Put it where your tools find it
+
+**macOS.** The program isn't notarized, so clear the mark macOS puts on a download, then move it to a folder on your `PATH`:
+
+```bash
+xattr -d com.apple.quarantine gi-remote
+```
+
+```bash
+sudo mv gi-remote /usr/local/bin/
+```
+
+**Windows.** Put `gi-remote.exe` in a folder on your `PATH`.
+
+Check it:
+
+```bash
+gi-remote --version
+```
+
+### 3. Allow it to see the screen (macOS)
+
+In **System Settings > Privacy & Security**, give the app you run your agent in (Terminal, iTerm, the Claude or ChatGPT app) **Screen Recording**. Quit and reopen that app afterwards.
+
+Browser games need nothing more. For any other game, give the same app **Accessibility** too, so GI's keys and mouse reach the game.
+
+### 4. Give it your key
+
+In the folder you will work in, make a file named `.env`:
+
+```text
+GI_API_KEY=your-key
+```
+
+Keep it out of anything you publish: add `.env` to your `.gitignore`. [`starter/.env.example`](starter/.env.example) is a copy to start from.
+
+### 5. Install the plugin
+
+You need read access to this repository through your git credentials.
+
+**Claude Code**, in a session:
+
+```text
+/plugin install gi-remote --marketplace get-wrecked/london-hackathon-2026-12
+```
+
+**Codex**:
+
+```bash
+codex plugin marketplace add get-wrecked/london-hackathon-2026-12
+```
+
+```bash
+codex plugin add gi-remote@medal-gi
+```
+
+If the first Codex line stops with `could not read Username for 'https://github.com'`, you reach GitHub over SSH. Give it the SSH address instead:
+
+```bash
+codex plugin marketplace add git@github.com:get-wrecked/london-hackathon-2026-12.git
+```
+
+Start a new session after installing.
+
+## Try it
+
+The [`starter`](starter) folder has a tiny browser game, Flag Run. Serve it:
+
+```bash
+cd starter && python3 -m http.server 5173
+```
+
+Then, in a session opened in the folder that has your `.env`, ask your agent:
+
+> Have GI play the web game at localhost:5173. The goal is to move the blue square onto the green flag, with W, A, S and D. Give it a 5 minute limit, check on it every 20 seconds, and tell me the score each time.
+
+GI's keys and mouse go to the game's own page, in a browser window gi-remote opens for it. Your keyboard and mouse stay yours, and the window can sit behind your other apps.
+
+[`starter/README.md`](starter/README.md) has more to ask for, and how to point GI at a game of your own.
+
+## Without an agent
+
+Everything the agent does is a command you can type:
+
+```bash
+gi-remote --web localhost:5173 --prompt "move the blue square onto the green flag" --max-minutes 5
+```
+
+gi-remote is then ready, and waits to be told to run. Tell it from another terminal:
+
+```bash
+gi-remote run
+```
+
+Or from your phone, on the same Wi-Fi: scan the QR code it shows. `gi-remote pause` and `gi-remote quit` do what they say, `gi-remote --help` lists every command, and the `README.md` in the zip is the full guide.
+
+## What to know
+
+- **What leaves your computer.** While GI plays, pictures of the game it plays are sent to GI under your key. No picture is sent until a run starts, and none of your other windows.
+- **Whose key is used.** gi-remote takes the key from the `.env` in the folder it is started in, or the nearest one above it inside your home folder. Your agent tells you which file it was before the first run. If you open an agent in a project you downloaded from someone else, check that file is yours.
+- **Play a window or a browser game, not the whole screen.** With the whole screen, GI's input goes to whichever app is in front.
+- **GI stops when you say.** Ask the agent to pause or stop, or run `gi-remote pause` or `gi-remote quit` yourself.
+
+Something not working? See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

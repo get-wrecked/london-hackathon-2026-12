@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gi-remote": {
+      "command": "gi-remote",
+      "args": ["mcp"]
+    }
+  }
+}

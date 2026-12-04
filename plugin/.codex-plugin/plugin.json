@@ -1,0 +1,23 @@
+{
+  "name": "gi-remote",
+  "version": "0.1.0",
+  "description": "Have GI play a game window on this computer, and supervise it: start it, prompt it, look at what it does, pause and stop it. Needs the gi-remote command-line tool and a GI API key.",
+  "author": {
+    "name": "Medal"
+  },
+  "keywords": ["gi", "games", "computer-use"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "GI Remote",
+    "shortDescription": "Have GI play a game window",
+    "longDescription": "GI is a model that plays games with keyboard and mouse input. This plugin teaches the agent to run GI on this computer through the gi-remote command-line tool: start it on one game window, give it prompts, check on it through screenshots, take turns with its own computer use for menus and dialogs, and pause or stop it. gi-remote must be installed, and it needs a GI API key in a .env file.",
+    "developerName": "Medal",
+    "category": "Developer Tools",
+    "capabilities": [],
+    "defaultPrompt": [
+      "Have GI collect wood in my Minecraft window, and check on it every 30 seconds.",
+      "Is GI running? Show me what it is doing right now."
+    ]
+  }
+}
