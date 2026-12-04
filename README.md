@@ -78,10 +78,14 @@ GI_API_KEY=your-key
 
 You need read access to this repository through your git credentials.
 
-**Claude Code**, in a session:
+**Claude Code**, in a terminal:
 
-```text
-/plugin install gi-remote --marketplace get-wrecked/london-hackathon-2026-12
+```bash
+claude plugin marketplace add get-wrecked/london-hackathon-2026-12
+```
+
+```bash
+claude plugin install gi-remote@medal-gi
 ```
 
 **Codex**:
@@ -125,7 +129,7 @@ GI's keys and mouse go to the game's own page, in a browser window gi-remote ope
 Everything the agent does is a command you can type:
 
 ```bash
-gi-remote --web localhost:5173 --prompt "move the blue square onto the green flag" --max-minutes 5
+gi-remote --web localhost:5173 --prompt "move the blue square onto the green flag" --max-minutes 5 --no-phone
 ```
 
 gi-remote is then ready, and waits to be told to run. Tell it from another terminal:
@@ -134,7 +138,9 @@ gi-remote is then ready, and waits to be told to run. Tell it from another termi
 gi-remote run
 ```
 
-Or from your phone, on the same Wi-Fi: scan the QR code it shows. `gi-remote pause` and `gi-remote quit` do what they say, `gi-remote --help` lists every command, and the `README.md` in the zip is the full guide.
+`gi-remote pause` and `gi-remote quit` do what they say, `gi-remote --help` lists every command, and the `README.md` in the zip is the full guide.
+
+`--no-phone` keeps gi-remote off the network: it listens on this computer only. It can also be controlled from a phone, by a QR code it shows when started without that option, and that is best left for a network you trust. The code is a link that gives control of GI on your computer to whoever opens it first, so on shared Wi-Fi, or with your screen on a projector, leave `--no-phone` on.
 
 ## What to know
 
