@@ -102,6 +102,8 @@ GI_REGION=europe-west2
 
 ### 6. Install the plugin
 
+The plugin gives your agent two things: a skill that teaches it how to drive GI, and gi-remote's commands as tools. For the tools it runs `gi-remote mcp`, an MCP server, by itself: there is nothing to set up, as long as `gi-remote` is on your `PATH` (step 3).
+
 **Claude Code**, in a terminal:
 
 ```bash
@@ -128,7 +130,9 @@ If the first Codex line stops with `could not read Username for 'https://github.
 codex plugin marketplace add git@github.com:get-wrecked/london-hackathon-2026-12.git
 ```
 
-Start a new session after installing.
+Start a new session after installing, opened in this folder. To check, ask it "Is gi-remote installed? What's its status?": it runs `gi-remote --version` or calls the `status` tool. Your agent asks before it runs gi-remote's commands or tools; allowing them for the session saves a lot of approving.
+
+Without the plugin, `gi-remote mcp` can be added to any agent that speaks MCP: the `README.md` in the zip has how, under "As an MCP server".
 
 ## Try it
 
