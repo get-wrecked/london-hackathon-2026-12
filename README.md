@@ -38,7 +38,6 @@ Use gi-remote [dev #103](../../releases/tag/gi-remote-dev-103), the [`sdk`](sdk)
 - **Name the model in `.env`** (step 5): `GI_MODEL_ID=london`.
 - `gi-remote list-models` lists the models your key can use.
 - **Downloaded gi-remote before 5 December?** Download dev #103 again. `gi-remote --version` says `0.1.0` for every build, so it can't tell you which one you have.
-- **The guide in the zip** shows `biquette-04` and `us-east1` in its examples. Use `london` and `europe-west2`, as here.
 
 ### 3. Put it where your tools find it
 
