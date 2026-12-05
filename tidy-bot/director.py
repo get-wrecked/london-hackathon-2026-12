@@ -36,8 +36,12 @@ def read_state():
 def prompt(text):
     """Send `text` to GI. False, with the reason printed, when gi-remote did not
     take it: not running, not ready, or the prompt refused."""
-    done = subprocess.run([gi_remote, "prompt", text], stdout=subprocess.DEVNULL,
-                          stderr=subprocess.PIPE, text=True)
+    try:
+        done = subprocess.run([gi_remote, "prompt", text], stdout=subprocess.DEVNULL,
+                              stderr=subprocess.PIPE, text=True)
+    except OSError as error:            # no gi-remote at that path
+        print(f"       not sent: {error}", flush=True)
+        return False
     if done.returncode != 0:
         print(f"       not sent ({done.returncode}): {done.stderr.strip()[:200]}", flush=True)
     return done.returncode == 0
@@ -65,12 +69,19 @@ def next_step(s):
 
 start = time.time()
 step, said, last = None, 0, 0.0
+unread = False      # the state could not be read; said once, until it can again
 while time.time() - start < seconds:
     try:
         s = read_state()
-    except Exception:
-        time.sleep(LOOK)
+    except Exception as error:
+        if not unread:
+            print(f"       the game's state cannot be read yet ({error}); trying again", flush=True)
+            unread = True
+        time.sleep(1.0)
         continue
+    if unread:
+        print("       the game's state can be read again", flush=True)
+        unread = False
     if "bot" not in s:                      # the page has not reported yet
         time.sleep(LOOK)
         continue
@@ -78,7 +89,11 @@ while time.time() - start < seconds:
     if words != step:                       # a new step: say it now
         print(f"{now - start:5.1f}s  {words[0]}", flush=True)
         # Not sent: kept as no step, so the next look tries again.
-        step, said, last = (words, 0, now) if prompt(words[0]) else (None, 0, 0.0)
+        if prompt(words[0]):
+            step, said, last = words, 0, now
+        else:
+            step = None
+            time.sleep(1.0)
     elif now - last >= SAY_AGAIN:           # the same step: say it again, the other way
         said ^= 1
         last = now
