@@ -26,6 +26,7 @@ gi_remote, seconds = sys.argv[1], float(sys.argv[2])
 url = sys.argv[3] if len(sys.argv) > 3 else "http://127.0.0.1:5174/state"
 SAY_AGAIN = 4.0     # seconds between saying the same step again
 LOOK = 0.15         # seconds between reads of the game's state
+STALE = 3.0         # a state older than this: the game has stopped reporting
 
 
 def read_state():
@@ -73,6 +74,7 @@ def next_step(s):
 start = time.time()
 step, said, last = None, 0, 0.0
 unread = False      # the state could not be read; said once, until it can again
+stale = False       # the game stopped reporting; said once, until it reports again
 while time.time() - start < seconds:
     try:
         s = read_state()
@@ -88,6 +90,15 @@ while time.time() - start < seconds:
     if "bot" not in s:                      # the page has not reported yet
         time.sleep(LOOK)
         continue
+    if s.get("age", 0) > STALE:             # the page stopped: no prompts from old positions
+        if not stale:
+            print(f"       the game has not reported for {s['age']:.0f} s (its tab closed or hidden?); waiting", flush=True)
+            stale = True
+        time.sleep(1.0)
+        continue
+    if stale:
+        print("       the game reports again", flush=True)
+        stale, step = False, None           # say the step again, from what is true now
     words, now = next_step(s), time.time()
     if words != step:                       # a new step: say it now
         print(f"{now - start:5.1f}s  {words[0]}", flush=True)

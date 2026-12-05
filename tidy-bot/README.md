@@ -12,19 +12,19 @@ A robot tidies four coloured balls into the bin of their colour. W, A, S and D m
 
 ## Run it
 
-From the top of the repository, in four terminals or one after the other. Serve the game:
+From the top of the repository. The first two commands keep running, so give each its own terminal, and run the rest in a third. Serve the game:
 
 ```bash
 python3 tidy-bot/serve.py 5174
 ```
 
-Start gi-remote on it, off the network, with a time limit:
+In a second terminal, start gi-remote on it, off the network, with a time limit:
 
 ```bash
 gi-remote --web localhost:5174 --no-phone --max-minutes 5
 ```
 
-Tell GI the game's keys, and start it playing:
+In a third, tell GI the game's keys, and start it playing:
 
 ```bash
 gi-remote actions set W="Move Forward" S="Move Backward" A="Move Left" D="Move Right"
@@ -40,7 +40,7 @@ Then direct it for two minutes:
 python3 tidy-bot/director.py gi-remote 120
 ```
 
-The director prints each new step as it sends it, and the counts at the end. `gi-remote quit` ends it all.
+The director prints each new step as it sends it, and the counts at the end. It stops prompting, and says so, while the game has not reported for three seconds (its tab closed or hidden). `gi-remote quit` ends gi-remote; Ctrl-C ends the server.
 
 - **Keep only one copy of the page open.** Every copy reports its state to the same server, so a second tab, your own included, confuses the director.
 - **On Windows** the command may be `py` in place of `python3`.

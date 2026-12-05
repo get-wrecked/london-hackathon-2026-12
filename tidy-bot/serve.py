@@ -1,15 +1,16 @@
 """Serves the Tidy Bot page on 127.0.0.1 only, and keeps the newest state the
-page posts to /state, which GET /state returns (for the director).
+page posts to /state, which GET /state returns (for the director), with its
+`age` in seconds.
 
 Only the page itself can post: a post must be JSON (which another site's page
 cannot send without asking first, and this server never answers) and name this
 server as its host."""
-import http.server, json, os, sys, threading
+import http.server, json, os, sys, threading, time
 
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 5174
 HOSTS = {f"127.0.0.1:{port}", f"localhost:{port}"}
-state = {"body": b"{}", "run": None, "seq": -1}
+state = {"report": {}, "run": None, "seq": -1, "at": None}
 lock = threading.Lock()
 
 
@@ -36,14 +37,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             # Two reports can be in flight at once: keep the newer. A reloaded
             # page is a new run, and starts again.
             if run != state["run"] or seq > state["seq"]:
-                state.update(body=body, run=run, seq=seq)
+                state.update(report=report, run=run, seq=seq, at=time.monotonic())
         self.send_response(204)
         self.end_headers()
 
     def do_GET(self):
         if self.path == "/state":
             with lock:
-                body = state["body"]
+                # `age`: seconds since the page last reported, so a reader can
+                # tell a game that stopped (tab closed or hidden) from one that runs.
+                report = dict(state["report"])
+                if state["at"] is not None:
+                    report["age"] = round(time.monotonic() - state["at"], 2)
+            body = json.dumps(report).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
