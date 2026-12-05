@@ -104,7 +104,7 @@ GI_REGION=europe-west2
 
 The plugin gives your agent two things: a skill that teaches it how to drive GI, and gi-remote's commands as tools. For the tools it runs `gi-remote mcp`, an MCP server, by itself: there is nothing to set up, as long as `gi-remote` is on your `PATH` (step 3).
 
-**Claude Code**, in a terminal:
+**Claude Code**, in a terminal. This needs Claude Code's command-line tool, `claude`: if `claude --version` isn't found, for example because you only have the Claude desktop app, install it first from [Claude Code's setup page](https://code.claude.com/docs/en/setup). The desktop app's Code tab reads the same settings, so it gets the plugin too.
 
 ```bash
 claude plugin marketplace add get-wrecked/london-hackathon-2026-12
