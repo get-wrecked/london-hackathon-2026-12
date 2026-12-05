@@ -155,7 +155,11 @@ def run(args):
         except OSError:
             pass
 
-    child = subprocess.Popen(args.command, env=env)
+    try:
+        child = subprocess.Popen(args.command, env=env)
+    except OSError as error:            # no such command: the session is not wanted
+        end()
+        sys.exit(f"Could not start {args.command[0]}: {error}")
     if args.instruction:
         threading.Thread(target=instruct_when_connected, args=(key, sid, args.instruction), daemon=True).start()
     try:
@@ -202,7 +206,10 @@ def mock(args):
     server = target / "release" / ("gi-mock-server.exe" if os.name == "nt" else "gi-mock-server")
     folder = tempfile.mkdtemp(prefix="gi-mock-")
     cert = pathlib.Path(folder) / "server.pem"
-    mocked = subprocess.Popen([str(server), str(cert), str(args.port)])
+    try:
+        mocked = subprocess.Popen([str(server), str(cert), str(args.port)])
+    except OSError as error:
+        sys.exit(f"Could not start the mock ({server}): {error}")
     try:
         # The mock writes its certificate once it listens.
         deadline = time.time() + 15
@@ -213,7 +220,11 @@ def mock(args):
         env = {k: v for k, v in os.environ.items() if k not in ("GI_SESSION_ID", "GI_API_KEY")}
         env.update(POLICY_ADDR=f"127.0.0.1:{args.port}", POLICY_TOKEN="mock",
                    POLICY_SERVER_TLS_CERT=str(cert))
-        return supervise(subprocess.Popen(args.command, env=env), args.seconds)
+        try:
+            child = subprocess.Popen(args.command, env=env)
+        except OSError as error:
+            sys.exit(f"Could not start {args.command[0]}: {error}")
+        return supervise(child, args.seconds)
     finally:
         mocked.terminate()
         try:

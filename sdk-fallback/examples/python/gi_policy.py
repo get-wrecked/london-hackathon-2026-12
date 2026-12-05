@@ -61,10 +61,26 @@ _APPLIED, _REFUSED = 1, 0
 
 # HID usage names, as the protocol names them: 0x0007001A is "KeyW".
 # From crates/policy_proto/src/hid/names.rs, the protocol's own table.
-_NAMES_RS = _SDK / "crates" / "policy_proto" / "src" / "hid" / "names.rs"
+# Found beside this file in the kit, or, for a copy elsewhere, in the kit the
+# library GI_SDK_LIB names was built in (<kit>/target/release/<library>).
+def _names_rs() -> Optional[Path]:
+    kits = [_SDK]
+    if os.environ.get("GI_SDK_LIB"):
+        kits.append(Path(os.environ["GI_SDK_LIB"]).resolve().parents[2])
+    for kit in kits:
+        path = kit / "crates" / "policy_proto" / "src" / "hid" / "names.rs"
+        if path.is_file():
+            return path
+    print("gi_policy: no crates/policy_proto/src/hid/names.rs found, so keys come as "
+          "numbers (0x0007001a) and not names (KeyW). Keep GI_SDK_LIB pointing into the kit.",
+          file=sys.stderr)
+    return None
+
+
+_NAMES_RS = _names_rs()
 USAGE_NAMES = {int(code, 16): name for code, name in
                re.findall(r'\((0x[0-9a-fA-F]+), "(\w+)"\)', _NAMES_RS.read_text())} \
-    if _NAMES_RS.is_file() else {}
+    if _NAMES_RS else {}
 USAGES = {name: usage for usage, name in USAGE_NAMES.items()}
 
 

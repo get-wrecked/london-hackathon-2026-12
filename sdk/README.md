@@ -21,7 +21,7 @@ You need:
 
 | | How |
 | --- | --- |
-| Rust 1.88 or newer | <https://rustup.rs>, or `rustup update` |
+| The newest stable Rust | <https://rustup.rs>, or `rustup update`. The crates use features as recent as Rust 1.95 |
 | A C compiler | macOS: `xcode-select --install`. Windows: Visual Studio Build Tools, "Desktop development with C++". Linux: `build-essential` |
 | Python 3.9 or newer | For `session.py` and the Python examples. On Windows the command may be `py` |
 | nasm (recommended) | macOS: `brew install nasm`. Windows: `winget install NASM.NASM`. Linux: `sudo apt install nasm`. Without it the build still works and says `nasm not found`, but video encoding is slower |
@@ -75,7 +75,7 @@ python3 session.py steer "Walk to the red ball"
 
 ## The examples
 
-**Python.** Copy [`gi_policy.py`](examples/python/gi_policy.py) next to your game; it needs only the standard library and the C library built above (`GI_SDK_LIB` names it when it is somewhere else). The shape of an integration:
+**Python.** Copy [`gi_policy.py`](examples/python/gi_policy.py) next to your game, and set `GI_SDK_LIB` to the library built above, here in the kit (`.../sdk/target/release/libpolicy_sdk_ffi.dylib`, or `.so`, or `policy_sdk_ffi.dll`). It needs only the standard library, and reads the key names from the kit the library is in, so keep the kit where it is. The shape of an integration:
 
 ```python
 import gi_policy

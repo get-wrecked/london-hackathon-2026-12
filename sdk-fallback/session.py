@@ -149,7 +149,11 @@ def run(args):
         except OSError:
             pass
 
-    child = subprocess.Popen(args.command, env=env)
+    try:
+        child = subprocess.Popen(args.command, env=env)
+    except OSError as error:            # no such command: the session is not wanted
+        end()
+        sys.exit(f"Could not start {args.command[0]}: {error}")
     if args.instruction:
         threading.Thread(target=instruct_when_connected, args=(key, sid, args.instruction), daemon=True).start()
     try:
