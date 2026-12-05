@@ -132,6 +132,7 @@ gi-remote actions set W="walk forward" Space=jump LButton=attack
 - **Key names** are GI's, written exactly: `A` to `Z`, `D0` to `D9`, `Space`, `Tab`, `Return`, `Up`, `Down`, `Left`, `Right`, `F1` to `F12`, `LShiftKey`, `LControlKey`, `LMenu` (Alt), `LButton`, `RButton`, `MButton`, `WheelUp`, `WheelDown`.
 - **While GI plays** it takes the new actions at once and starts over from what it sees, as with `reset`. If the command's line says GI did not take them, they apply at the next run: `gi-remote pause`, then `gi-remote run`.
 - **If a run fails with `GI refused the action map (HTTP 422)`**, this model reads no list: `gi-remote actions reset`, then run again.
+- **If a run fails with `handshake failed`** (often ending `another protocol shape`), this gi-remote build and the model's servers speak different protocols. Running again won't help: tell the user, and point them to the build for their model in the README's "Which build" table, with `GI_MODEL_ID` in `.env` to match. Don't change their `.env` yourself.
 
 ## With the tools
 
