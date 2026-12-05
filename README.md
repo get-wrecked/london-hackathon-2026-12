@@ -29,7 +29,23 @@ Over HTTPS the address is `https://github.com/get-wrecked/london-hackathon-2026-
 
 ### 2. Download gi-remote
 
-Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`. Unzip it: a double-click in Finder makes a folder named after the zip, beside it, usually in `Downloads`. Inside are the program, its full guide (`README.md`) and an example actions file.
+Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`, from the release that goes with your model (next). Unzip it: a double-click in Finder makes a folder named after the zip, beside it, usually in `Downloads`. Inside are the program, its full guide (`README.md`) and an example actions file.
+
+#### Which build
+
+GI's policy servers are moving to a new protocol, and a build of gi-remote speaks only one of the two. Use the build that goes with the model the organisers name:
+
+| Model | gi-remote | In your `.env` |
+| --- | --- | --- |
+| `biquette-04`, today's servers | [dev #99](../../releases/tag/gi-remote-dev-99) | `GI_MODEL_ID=biquette-04-bf16-b1` |
+| `london`, the new servers | [dev #103](../../releases/tag/gi-remote-dev-103) | `GI_MODEL_ID=london` |
+
+- **Not told?** Start with dev #99 and `biquette-04`: it is the one GI serves today.
+- **Name the model in `.env`** (step 5), so neither build picks a model of the other protocol by itself.
+- **The wrong build** stops as it connects, with a `handshake failed` error (often ending `another protocol shape`). Switch to the other row.
+- **`Model 'london' not found`** means the new servers aren't up yet: use the first row.
+- **No zips on the dev #103 release?** They are still being attached, and until they are, the first row is the one to use.
+- `gi-remote list-models` lists the models your key can use.
 
 ### 3. Put it where your tools find it
 
@@ -39,7 +55,9 @@ Get the zip for your computer from this repository's [Releases](../../releases) 
 cd ~/Downloads/gi-remote-*-macos-arm64
 ```
 
-If that says there is more than one, you have downloaded two versions: name the newer folder in full.
+If that says there is more than one, you have downloaded both builds (or two versions): name in full the folder of the build the [Which build](#which-build) table gives for your model, as in `cd ~/Downloads/gi-remote-dev-99-macos-arm64`. Not the newer one: it may be the other build, and both builds say `gi-remote 0.1.0` to `--version`, so the folder is the only way to tell them apart.
+
+To switch builds later, first quit gi-remote and the agent you run it from (its plugin starts gi-remote too), then do this step again from the other build's folder: the `mv` below replaces the program you had. The `mv` also takes the program out of its folder, so to go back to a build you have used before, unzip it again first. Start your agent again afterwards.
 
 The program isn't notarized, so clear the mark macOS puts on a download:
 
@@ -59,7 +77,7 @@ sudo mv gi-remote /usr/local/bin/
 
 Then come back to this repository's folder for the rest.
 
-**Windows.** Put `gi-remote.exe` in a folder on your `PATH`.
+**Windows.** Put `gi-remote.exe` in a folder on your `PATH`. Take it from the folder of the build the [Which build](#which-build) table gives for your model; to switch builds, quit gi-remote and the agent you run it from (its plugin starts gi-remote too), put the other build's `gi-remote.exe` in its place, then start your agent again.
 
 Check it:
 
@@ -81,10 +99,11 @@ In this folder, the top of the repository, copy [`.env.example`](.env.example) t
 cp .env.example .env
 ```
 
-Then put your key in it:
+Then put your key in it, and the model from [Which build](#which-build):
 
 ```text
 GI_API_KEY=your-key
+GI_MODEL_ID=biquette-04-bf16-b1
 ```
 
 - **Keep `.env` here, at the top, and never inside `starter` or any folder you serve.** A web server hands out every file in the folder it serves, hidden ones too.
