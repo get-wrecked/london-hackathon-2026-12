@@ -48,7 +48,7 @@ Steering does nothing with the mock: it has no session to steer.
 
 ## With GI
 
-You need your key in the `.env` at the top of the repository (the main README's step 5) and, if the organisers name a model, `GI_MODEL_ID` in the same file. `session.py` reads both, the way gi-remote does, and prints which file the key came from.
+You need your key in the `.env` at the top of the repository (the main README's step 5), with `GI_MODEL_ID=london` and `GI_REGION=europe-west2` in the same file, as `.env.example` has them. `session.py` reads all three, the way gi-remote does, and prints which file the key came from.
 
 ```bash
 python3 session.py run --seconds 60 --instruction "Move right" -- python3 examples/python/demo.py

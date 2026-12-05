@@ -8,7 +8,7 @@ Most problems show up as one line from gi-remote. If your agent started it, that
 | --- | --- | --- |
 | `command not found: gi-remote` | It isn't on your `PATH`. | Move it to a folder that is, such as `/usr/local/bin`, and open a new terminal. |
 | macOS says the program can't be opened, or is from an unidentified developer | The download mark is still on it. | `xattr -d com.apple.quarantine gi-remote`, in the folder it is in. |
-| `Unknown option --web` or `Unknown command mcp` | Your gi-remote is an older one. | Download one from this repository's Releases page, the build for your model in [Which build](README.md#which-build). |
+| `Unknown option --web` or `Unknown command mcp` | Your gi-remote is an older one. | Download gi-remote dev #103, as in [Which build](README.md#which-build). |
 
 ## Starting
 

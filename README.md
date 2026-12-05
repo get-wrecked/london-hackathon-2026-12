@@ -29,7 +29,7 @@ Over HTTPS the address is `https://github.com/get-wrecked/london-hackathon-2026-
 
 ### 2. Download gi-remote
 
-Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`, from the release named in [Which build](#which-build), next. Unzip it: a double-click in Finder makes a folder named after the zip, beside it, usually in `Downloads`. Inside are the program, its full guide (`README.md`) and an example actions file.
+Get the zip for your computer from the [dev #103 release](../../releases/tag/gi-remote-dev-103): `gi-remote-dev-103-macos-arm64.zip` or `gi-remote-dev-103-windows-x64.zip`. Unzip it: a double-click in Finder makes a folder named after the zip, beside it, usually in `Downloads`. Inside are the program, its full guide (`README.md`) and an example actions file.
 
 #### Which build
 
@@ -37,6 +37,8 @@ Use gi-remote [dev #103](../../releases/tag/gi-remote-dev-103), the [`sdk`](sdk)
 
 - **Name the model in `.env`** (step 5): `GI_MODEL_ID=london`.
 - `gi-remote list-models` lists the models your key can use.
+- **Downloaded gi-remote before 5 December?** Download dev #103 again. `gi-remote --version` says `0.1.0` for every build, so it can't tell you which one you have.
+- **The guide in the zip** shows `biquette-04` and `us-east1` in its examples. Use `london` and `europe-west2`, as here.
 
 ### 3. Put it where your tools find it
 
@@ -100,8 +102,6 @@ GI_REGION=europe-west2
 - This repository's `.gitignore` already leaves `.env` out of what you commit. In a project of your own, add it to yours.
 
 ### 6. Install the plugin
-
-You need read access to this repository through your git credentials.
 
 **Claude Code**, in a terminal:
 
