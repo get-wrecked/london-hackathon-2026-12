@@ -48,7 +48,7 @@ The director prints each new step as it sends it, and the counts at the end. It 
 
 ## Why a director
 
-One prompt for the whole task ("Pick up the balls and put each one in the bin of its colour") gets balls into bins, but which bin is close to chance. The director gets most of them into the right one, by following what earlier tests of GI found works:
+One prompt for the whole task ("Pick up the balls and put each one in the bin of its colour") gets balls into bins, but which bin is close to chance. The director gets most of them into the right one, by following what earlier tests of GI found works ([PROMPTS.md](../PROMPTS.md) has the rest):
 
 - **One step a prompt, by colour, verb first.** "Pick up the red ball", then "Carry the ball to the red bin".
 - **Sent the moment the step changes.** A second late loses about a third of the gain.

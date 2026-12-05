@@ -28,7 +28,7 @@ Open your agent at the top of the repository, where your `.env` is, then:
 
 - **A browser game** is the easiest: serve it on this computer only, and give the agent its address in place of `localhost:5173`. Tell the agent what the keys and the mouse buttons do, as in the prompts above.
 - **Any other game:** open it in a window, and ask the agent to have GI play that window by its title. On macOS this needs the Accessibility permission as well as Screen Recording, and the agent has to take turns with GI on the keyboard and mouse.
-- **Prompts** work best short and in the game's own terms: "shoot the targets", "reach the flag". Let the agent hold the plan and give GI one step at a time.
+- **Prompts** work best short, verb first, naming things by colour: "shoot the red targets", "walk to the blue door". Let the agent hold the plan and give GI one step at a time. [PROMPTS.md](../PROMPTS.md) has the rest of what we've learned.
 - **A task of several steps** needs each step prompted as it comes, faster than an agent can look. [`tidy-bot`](../tidy-bot) shows how: the game reports its state and a small director script sends the next prompt.
 - **Not supported yet in a browser:** games that lock the pointer, such as looking around with the mouse in first person. A pointer you can see, as in Target Range, is fine.
 

@@ -92,7 +92,7 @@ with gi_policy.Session.from_env() as session:          # connected: nothing runs
 
 - **Frames** are tightly packed RGB8 at the stream's size (512×288 for GI's models today). Push whenever you draw; the session takes the newest at each tick.
 - **Input** comes to `apply` one edge at a time: `Action(kind="button", name="KeyW", pressed=True)`, `kind="move"` with `dx` and `dy`, or `kind="axis"` (the wheel). Key names are `KeyboardEvent.code` names, mouse buttons `MouseLeft`, `MouseRight`. Return `False` to refuse a key your game doesn't use: it isn't held, and comes again while GI holds it. `apply` runs on the session's thread, so guard your state with a lock.
-- **Steering** from inside the game: `gi_policy.Steer().send("Pick up the red ball")` returns at once and sends the newest text in the background.
+- **Steering** from inside the game: `gi_policy.Steer().send("Pick up the red ball")` returns at once and sends the newest text in the background. [PROMPTS.md](../PROMPTS.md) has how to word and time it, and what makes a game easy for GI.
 
 [`tidy_bot.py`](examples/python/tidy_bot.py) is the director pattern from [`../tidy-bot`](../tidy-bot) built into a game: it knows the moment a ball is picked up, so it sends the next step's instruction then, with nothing to poll.
 

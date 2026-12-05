@@ -79,7 +79,7 @@ Open the screenshot with your image tool, read the state, and decide:
 | `status` is `idle` and `error` is set | The run ended. Fix what the error names, then `gi-remote run --wait`. An older gi-remote says `Selected window was replaced; input released.` after your own `window` or `open`: that is the switch, not a failure, so just run. |
 | `targetLost` is `true` | The game's window closed. `gi-remote list-windows`, then `gi-remote window "<title>"`. For a web game, `gi-remote open <address>`. |
 
-- **Prompts** are short instructions in the game's own terms: `collect wood`, `build a shelter`. Keep the long plan yourself and give GI the current step. The limit is 4,000 characters. For a prompt of several lines, pipe it to `gi-remote prompt -`.
+- **Prompts** are short orders, verb first, about the next move, naming things by colour, side or size rather than by name or number: `Pick up the red ball`, `Walk to the blue door`. Keep the long plan yourself and give GI the current step. Say what to do, never what not to do: GI acts on `Do not pick up the red ball` as on `Pick up the red ball`. Give a new step before the choice it should decide: a changed prompt takes about 2 seconds to show. English only. The limit is 4,000 characters. For a prompt of several lines, pipe it to `gi-remote prompt -`.
 - **How long to wait** depends on the step. Start with 15 to 30 seconds, and wait longer once GI is doing well.
 - **A screenshot** is a JPEG of at most 800 pixels on its longer side. The path must end in `.jpg`. gi-remote makes no folders: a path with a folder in it needs that folder to be there already.
 - **A run ends by itself after 60 minutes.** `gi-remote run --wait` starts another with the same prompt.

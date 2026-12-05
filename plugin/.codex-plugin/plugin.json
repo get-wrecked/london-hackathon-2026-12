@@ -1,6 +1,6 @@
 {
   "name": "gi-remote",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Have GI play a game window on this computer, and supervise it: start it, prompt it, look at what it does, pause and stop it. Needs the gi-remote command-line tool and a GI API key.",
   "author": {
     "name": "Medal"

@@ -150,7 +150,7 @@ python3 -m http.server 5173 --bind 127.0.0.1 --directory starter
 
 GI's mouse goes to the game's own page, in a browser window gi-remote opens for it. Your keyboard and mouse stay yours, and the window can sit behind your other apps.
 
-[`starter/README.md`](starter/README.md) has more to ask for, and how to point GI at a game of your own.
+[`starter/README.md`](starter/README.md) has more to ask for, and how to point GI at a game of your own. [PROMPTS.md](PROMPTS.md) is what we've learned about wording prompts and timing them, and about making a game easy for GI.
 
 **Then, a task of several steps.** [`tidy-bot`](tidy-bot) is a small 3D game where a robot sorts coloured balls into bins, with a *director*: a script that reads the game's state and prompts GI one step at a time. On one prompt GI sorts at about chance; directed, it gets most balls into the right bin. Its README has how to run it, and why each step is worded as it is.
 
