@@ -8,7 +8,7 @@ Most problems show up as one line from gi-remote. If your agent started it, that
 | --- | --- | --- |
 | `command not found: gi-remote` | It isn't on your `PATH`. | Move it to a folder that is, such as `/usr/local/bin`, and open a new terminal. |
 | macOS says the program can't be opened, or is from an unidentified developer | The download mark is still on it. | `xattr -d com.apple.quarantine gi-remote`, in the folder it is in. |
-| `Unknown option --web` or `Unknown command mcp` | Your gi-remote is an older one. | Download the one from this repository's Releases page. |
+| `Unknown option --web` or `Unknown command mcp` | Your gi-remote is an older one. | Download one from this repository's Releases page, the build for your model in [Which build](README.md#which-build). |
 
 ## Starting
 
@@ -16,6 +16,8 @@ Most problems show up as one line from gi-remote. If your agent started it, that
 | --- | --- | --- |
 | `No GI API key` | No `.env` with `GI_API_KEY` was found from the folder gi-remote was started in, or the folders above it. | Put the `.env` at the top of this repository, and open your agent there or in a folder below. |
 | `The key in … was refused` | GI did not accept the key in that file. | Check the key, and that the file named is the one you meant. |
+| `handshake failed: ...`, often ending `another protocol shape` | Your gi-remote, or SDK folder, speaks the other protocol from the model's servers. | Use the pair for your model in [Which build](README.md#which-build). |
+| `Model 'london' not found` | The new servers aren't up yet. | Use `biquette-04` and its pair, in [Which build](README.md#which-build). |
 | `No monitors found` | The screen is locked, or the app you run in has no Screen Recording permission. | Unlock, or grant it in System Settings > Privacy & Security, then quit and reopen the app. |
 | `Could not initialize input` | No Accessibility permission (macOS). | Grant it to the same app. Browser games don't need it. |
 | `No window matches …`, followed by a list | The title you gave matches no window. | Pick from the list. |

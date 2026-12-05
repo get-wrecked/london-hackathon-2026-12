@@ -2,7 +2,7 @@
 
 GI is a model that plays games in real time: it watches a game and sends keys and mouse input, following a short prompt. `gi-remote` runs it on your computer, and a plugin lets Claude Code or Codex drive it for you: start GI on a game, tell it what to do, look at what happened, and step in where GI can't.
 
-This repository has what you need to try it: the `gi-remote` program, the plugin, and a small browser game to start on.
+This repository has what you need to try it: the `gi-remote` program, the plugin, a small browser game to start on, and an SDK for building GI into a game of your own.
 
 > Temporary repository for the hackathon. It will be deleted after the event.
 
@@ -29,7 +29,22 @@ Over HTTPS the address is `https://github.com/get-wrecked/london-hackathon-2026-
 
 ### 2. Download gi-remote
 
-Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`. Unzip it: a double-click in Finder makes a folder named after the zip, beside it, usually in `Downloads`. Inside are the program, its full guide (`README.md`) and an example actions file.
+Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`, from the release that goes with your model (next). Unzip it: a double-click in Finder makes a folder named after the zip, beside it, usually in `Downloads`. Inside are the program, its full guide (`README.md`) and an example actions file.
+
+#### Which build
+
+GI's policy servers are moving to a new protocol, and a build of gi-remote, or of the SDK, speaks only one of the two. Use the pair that goes with the model the organisers name:
+
+| Model | gi-remote | SDK folder | In your `.env` |
+| --- | --- | --- | --- |
+| `biquette-04`, today's servers | [dev #99](../../releases/tag/gi-remote-dev-99) | [`sdk-fallback`](sdk-fallback) | `GI_MODEL_ID=biquette-04-bf16-b1` |
+| `london`, the new servers | [dev #103](../../releases/tag/gi-remote-dev-103) | [`sdk`](sdk) | `GI_MODEL_ID=london` |
+
+- **Not told?** Start with dev #99 and `biquette-04`: it is the one GI serves today.
+- **Name the model in `.env`** (step 5), so neither build picks a model of the other protocol by itself.
+- **The wrong pair** stops as it connects, with a `handshake failed` error (from the SDK, one ending `another protocol shape`). Switch to the other row.
+- **`Model 'london' not found`** means the new servers aren't up yet: use the first row.
+- `gi-remote list-models` lists the models your key can use.
 
 ### 3. Put it where your tools find it
 
@@ -81,10 +96,11 @@ In this folder, the top of the repository, copy [`.env.example`](.env.example) t
 cp .env.example .env
 ```
 
-Then put your key in it:
+Then put your key in it, and the model from [Which build](#which-build):
 
 ```text
 GI_API_KEY=your-key
+GI_MODEL_ID=biquette-04-bf16-b1
 ```
 
 - **Keep `.env` here, at the top, and never inside `starter` or any folder you serve.** A web server hands out every file in the folder it serves, hidden ones too.
@@ -163,6 +179,26 @@ gi-remote run
 `gi-remote pause` and `gi-remote quit` do what they say, `gi-remote --help` lists every command, and the `README.md` in the zip is the full guide.
 
 `--no-phone` keeps gi-remote off the network: it listens on this computer only. It can also be controlled from a phone, by a QR code it shows when started without that option, and that is best left for a network you trust. The code is a link that gives control of GI on your computer to whoever opens it first, so on shared Wi-Fi, or with your screen on a projector, leave `--no-phone` on.
+
+## Build GI into your own game
+
+`gi-remote` watches a window and presses real keys. The SDK goes the other way in: your program hands GI the pictures it draws and gets the model's keys and mouse back as its own input, in Python, Rust or C. Nothing is captured from your screen or typed into your computer.
+
+[`sdk`](sdk) has the SDK, a session runner, examples in each language and a mock server for working with no key or network:
+
+```bash
+cd sdk
+```
+
+```bash
+cargo build --release
+```
+
+```bash
+python3 session.py mock --seconds 20 -- python3 examples/python/demo.py
+```
+
+Its [README](sdk/README.md) goes from there to a real session. [`sdk-fallback`](sdk-fallback) is the same kit for today's servers: pick the folder that goes with your model, as in [Which build](#which-build).
 
 ## What to know
 

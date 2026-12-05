@@ -1,0 +1,10 @@
+[package]
+name = "gi-example-custom"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+policy_proto = { path = "../../crates/policy_proto" }
+policy_sdk = { path = "../../crates/policy_sdk" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal"] }

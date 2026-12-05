@@ -1,0 +1,25 @@
+[package]
+name = "policy_sdk_ffi"
+version = "0.1.0"
+edition = "2024"
+description = "The policy SDK's C ABI: a session, pushed video and audio, a sink per device"
+
+[lib]
+name = "policy_sdk_ffi"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+bytemuck = "1"
+anyhow = "1"
+async-trait = "0.1"
+log = "0.4"
+policy_proto = { path = "../policy_proto" }
+policy_sdk = { path = "../policy_sdk" }
+tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+
+[dev-dependencies]
+cbindgen = { version = "0.29", default-features = false }
+# A server on the loopback for the session's tests.
+quinn = { version = "0.11.9", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rcgen = "0.14"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }

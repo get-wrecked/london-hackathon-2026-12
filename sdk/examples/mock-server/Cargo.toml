@@ -1,0 +1,12 @@
+[package]
+name = "gi-mock-server"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "A stand-in policy server on this machine, for building with no key and no network"
+
+[dependencies]
+policy_proto = { path = "../../crates/policy_proto" }
+quinn = { version = "0.11.9", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rcgen = "0.14"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }

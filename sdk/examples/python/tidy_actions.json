@@ -1,0 +1,6 @@
+[
+  { "action": "Move Forward", "keys": ["W"] },
+  { "action": "Move Backward", "keys": ["S"] },
+  { "action": "Move Left", "keys": ["A"] },
+  { "action": "Move Right", "keys": ["D"] }
+]

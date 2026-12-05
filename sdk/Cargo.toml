@@ -1,0 +1,10 @@
+[workspace]
+members = ["crates/*", "examples/rust-custom", "examples/mock-server"]
+resolver = "2"
+
+[profile.release]
+debug = "line-tables-only"
+
+# The H.264 encoder is far too slow unoptimised, even in a debug build.
+[profile.dev.package.openh264-sys2]
+opt-level = 3

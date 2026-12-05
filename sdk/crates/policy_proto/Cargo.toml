@@ -1,0 +1,16 @@
+[package]
+name = "policy_proto"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bincode = { version = "2.0.1", features = ["serde"] }
+bytes = "1"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1.48.0", features = ["io-util"] }
+
+[dev-dependencies]
+# The HID table the name test reads.
+serde_json = "1"
+tokio = { version = "1.48.0", features = ["io-util", "macros", "rt"] }

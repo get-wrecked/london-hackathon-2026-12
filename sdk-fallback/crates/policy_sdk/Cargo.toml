@@ -1,0 +1,45 @@
+[package]
+name = "policy_sdk"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+profiling = ["dep:profiling"]
+tracy = ["profiling", "profiling/profile-with-tracy", "dep:tracy-client"]
+
+[dependencies]
+bytemuck = "1"
+anyhow = "1"
+# The source and sink traits are async.
+async-trait = "0.1"
+# A `VideoFrame`'s pixels and a `Payload`'s bytes: refcounted, so
+# re-sampling a still screen is free.
+bytes = "1"
+policy_proto = { path = "../policy_proto" }
+# No platform verifier: every dial pins the certificate the grant carries.
+quinn = { version = "0.11.9", default-features = false, features = ["runtime-tokio", "rustls-ring", "log"] }
+rustls = { version = "0.23.34", default-features = false, features = ["ring"] }
+tokio = { version = "1.48.0", features = ["macros", "time", "sync", "rt"] }
+log = "0.4.28"
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
+
+profiling = { version = "1", default-features = false, optional = true }
+# The frame source's Tracy plots (`tracy` feature).
+tracy-client = { version = "0.18", default-features = false, features = ["enable", "ondemand", "only-localhost"], optional = true }
+tokio-util = { version = "0.7", features = ["rt"] }
+# H.264 frames (`video::FrameSource`).
+openh264 = "0.9"
+# For the encoder's trace level, which `openh264` sets only after its
+# initialisation has already printed.
+openh264-sys2 = "0.9"
+ringbuf = "0.4"
+
+[dev-dependencies]
+# The golden traces are JSON.
+serde_json = "1"
+# For the tests: a runtime (the library's own tokio has none).
+tokio = { version = "1.48.0", features = ["rt-multi-thread", "test-util"] }
+
+# `clock_gettime`, for the client clock on Linux (`clock`).
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
