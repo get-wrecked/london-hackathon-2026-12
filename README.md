@@ -1,6 +1,6 @@
 # GI at the London hackathon
 
-GI is a model that plays games in real time: it watches a game and sends keys and mouse input, following a short prompt. `gi-remote` runs it on your computer, and a plugin lets Claude Code or Codex drive it for you: start GI on a game, tell it what to do, look at what happened, and step in where GI can't.
+GI is a model that plays games in real time: it watches a game and sends keys and mouse input, following a short prompt. `gi-remote` runs it on your computer, and a plugin lets Claude Code or Codex drive it for you: start GI on a game, tell it what to do, look at what happened, and step in where GI can't. You can also drive it from your phone, or with commands.
 
 This repository has what you need to try it: the `gi-remote` program, the plugin, a small browser game to start on, and an SDK for building GI into a game of your own.
 
@@ -166,7 +166,27 @@ gi-remote run
 
 `gi-remote pause` and `gi-remote quit` do what they say, `gi-remote --help` lists every command, and the `README.md` in the zip is the full guide.
 
-`--no-phone` keeps gi-remote off the network: it listens on this computer only. It can also be controlled from a phone, by a QR code it shows when started without that option, and that is best left for a network you trust. The code is a link that gives control of GI on your computer to whoever opens it first, so on shared Wi-Fi, or with your screen on a projector, leave `--no-phone` on.
+`--no-phone` keeps gi-remote off the network: it listens on this computer only.
+
+### From your phone
+
+Start gi-remote yourself in a terminal, without `--no-phone`, and it shows a QR code:
+
+```bash
+gi-remote --web localhost:5173 --action LButton=shoot --max-minutes 5
+```
+
+Scan the code with your phone's camera, open the link and tap **Confirm**. The terminal says `▣ phone connected`, and the phone is a remote for GI:
+
+- Type a prompt, and **Run**, **Pause** or **Resume** with the big button.
+- **Reset context**, while GI plays, to have it forget what it has seen and keep its prompt.
+- Tap what GI plays to switch to another window, and tap **Actions** to edit what each key does.
+- Watch the keys and mouse buttons GI holds, live.
+
+Nothing is installed on the phone: it is a web page, and the phone must be on the same Wi-Fi as the computer.
+
+- **A QR code works once, for 5 minutes.** `gi-remote pair` prints a new one, and pairs a phone with a gi-remote your agent started, which shows no code of its own.
+- **The code gives control of GI on your computer to whoever opens it first.** Don't show it on a projector or in a screen share, and leave `--no-phone` on when you don't need the phone.
 
 ## Build GI into your own game
 
