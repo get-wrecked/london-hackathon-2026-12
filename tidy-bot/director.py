@@ -34,7 +34,13 @@ def read_state():
 
 
 def prompt(text):
-    subprocess.run([gi_remote, "prompt", text], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    """Send `text` to GI. False, with the reason printed, when gi-remote did not
+    take it: not running, not ready, or the prompt refused."""
+    done = subprocess.run([gi_remote, "prompt", text], stdout=subprocess.DEVNULL,
+                          stderr=subprocess.PIPE, text=True)
+    if done.returncode != 0:
+        print(f"       not sent ({done.returncode}): {done.stderr.strip()[:200]}", flush=True)
+    return done.returncode == 0
 
 
 target = None       # the colour of the ball asked for, until one is picked up
@@ -65,15 +71,22 @@ while time.time() - start < seconds:
     except Exception:
         time.sleep(LOOK)
         continue
+    if "bot" not in s:                      # the page has not reported yet
+        time.sleep(LOOK)
+        continue
     words, now = next_step(s), time.time()
     if words != step:                       # a new step: say it now
-        step, said, last = words, 0, now
-        prompt(words[0])
         print(f"{now - start:5.1f}s  {words[0]}", flush=True)
+        # Not sent: kept as no step, so the next look tries again.
+        step, said, last = (words, 0, now) if prompt(words[0]) else (None, 0, 0.0)
     elif now - last >= SAY_AGAIN:           # the same step: say it again, the other way
         said ^= 1
-        prompt(words[said]); last = now
+        last = now
+        prompt(words[said])
     time.sleep(LOOK)
 
-end = read_state()
-print("end:", json.dumps({k: end.get(k) for k in ("sorted", "wrong", "picked", "keys", "holding")}))
+try:
+    end = read_state()
+    print("end:", json.dumps({k: end.get(k) for k in ("sorted", "wrong", "picked", "keys", "holding")}))
+except Exception as error:
+    print(f"end: the game's state could not be read ({error})")
