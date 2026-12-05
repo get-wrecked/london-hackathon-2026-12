@@ -143,6 +143,12 @@ def run(args):
         try:
             call(key, "DELETE", f"/v1/sessions/{sid}")
             say(f"Session {sid} ended.")
+        except ApiError as error:
+            # The server closes a session when its connection closes, so it may be over already.
+            if error.status == 409 and "INACTIVE" in str(error):
+                say(f"Session {sid} ended.")
+            else:
+                say(f"Could not end session {sid}: {error}")
         except Exception as error:
             say(f"Could not end session {sid}: {error}")
         try:
