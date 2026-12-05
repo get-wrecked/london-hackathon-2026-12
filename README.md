@@ -33,10 +33,9 @@ Get the zip for your computer from this repository's [Releases](../../releases) 
 
 #### Which build
 
-Use gi-remote [dev #103](../../releases/tag/gi-remote-dev-103), the [`sdk`](sdk) folder for the SDK, and the `london` model. Older builds of gi-remote speak a different protocol from GI's servers.
+Use gi-remote [dev #103](../../releases/tag/gi-remote-dev-103), the [`sdk`](sdk) folder for the SDK, and the `london` model.
 
 - **Name the model in `.env`** (step 5): `GI_MODEL_ID=london`.
-- **An older build** stops as it connects, with a `handshake failed` error. Download dev #103.
 - `gi-remote list-models` lists the models your key can use.
 
 ### 3. Put it where your tools find it

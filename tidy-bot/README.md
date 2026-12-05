@@ -71,7 +71,7 @@ From the same tests:
 
 ## What it did
 
-Three runs of 60 seconds each, with `gi-remote` dev #99. One run each, so a lean, not a measurement.
+Three runs of 60 seconds each. One run each, so a lean, not a measurement.
 
 | Run | Picked up | Right bin | Wrong bin |
 | --- | --- | --- | --- |

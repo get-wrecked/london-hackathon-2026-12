@@ -17,7 +17,7 @@ this file is copied somewhere else. Only the standard library is needed.
         print(session.join())
 
 This is for the SDK in this folder (gi-policy-server 9ea5f33, December 4),
-which the new policy servers speak. The model gives each device's whole state
+which GI's policy servers speak. The model gives each device's whole state
 (the keys held, the axes' counts); this file turns it into the press, release
 and move edges a game usually wants.
 
