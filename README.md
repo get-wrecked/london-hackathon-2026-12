@@ -6,6 +6,8 @@ This repository has what you need to try it: the `gi-remote` program, the plugin
 
 > Temporary repository for the hackathon. It will be deleted after the event.
 
+For organiser announcements about the NDA, credits, gift cards, and orientation slides, see [event updates](EVENT_UPDATES.md).
+
 ## What you need
 
 - A Mac with Apple Silicon, or a Windows PC (x64).
