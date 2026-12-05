@@ -40,7 +40,7 @@ Most problems show up as one line from gi-remote. If your agent started it, that
 | --- | --- | --- |
 | The agent doesn't know about gi-remote | The plugin isn't installed, or the session is from before it was. | Install it, then start a new session. |
 | Codex: `could not read Username for 'https://github.com'` | You reach GitHub over SSH. | Add the marketplace by its SSH address: see the README. |
-| The `gi-remote` MCP server shows as failed, `Executable not found` | The agent's app doesn't have your shell's `PATH`. | Put `gi-remote` in `/usr/local/bin`, or use the agent from a terminal. |
+| The `gi-remote` MCP server shows as failed, `Executable not found` | `gi-remote` isn't on your `PATH`, or it is but the agent's app doesn't have your shell's `PATH`. The error may name `stdio` instead of `gi-remote`. | Check that `gi-remote --version` works in a new terminal (step 3 of the README). If it does, put `gi-remote` in `/usr/local/bin`, or use the agent from a terminal. |
 | The `gi-remote` MCP server shows as failed, `Connection closed` | The gi-remote it found is an older one. | Download the one from this repository's Releases page. |
 
 ## Stopping everything
