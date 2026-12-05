@@ -1,9 +1,15 @@
-"""Serves the Tidy Bot page on 127.0.0.1 only, and keeps the last state the page
-posts to /state, which GET /state returns (for the director)."""
+"""Serves the Tidy Bot page on 127.0.0.1 only, and keeps the newest state the
+page posts to /state, which GET /state returns (for the director).
+
+Only the page itself can post: a post must be JSON (which another site's page
+cannot send without asking first, and this server never answers) and name this
+server as its host."""
 import http.server, json, os, sys, threading
 
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
-state = {"body": b"{}"}
+port = int(sys.argv[1]) if len(sys.argv) > 1 else 5174
+HOSTS = {f"127.0.0.1:{port}", f"localhost:{port}"}
+state = {"body": b"{}", "run": None, "seq": -1}
 lock = threading.Lock()
 
 
@@ -15,14 +21,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path != "/state":
             self.send_error(404)
             return
+        if self.headers.get("Host") not in HOSTS or \
+                self.headers.get_content_type() != "application/json":
+            self.send_error(403)
+            return
         body = self.rfile.read(int(self.headers.get("Content-Length", "0") or 0))
         try:
-            json.loads(body)
-        except ValueError:
+            report = json.loads(body)
+            run, seq = report.get("run"), int(report.get("seq", 0))
+        except (ValueError, AttributeError, TypeError):
             self.send_error(400)
             return
         with lock:
-            state["body"] = body
+            # Two reports can be in flight at once: keep the newer. A reloaded
+            # page is a new run, and starts again.
+            if run != state["run"] or seq > state["seq"]:
+                state.update(body=body, run=run, seq=seq)
         self.send_response(204)
         self.end_headers()
 
@@ -42,5 +56,4 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-port = int(sys.argv[1]) if len(sys.argv) > 1 else 5174
 http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

@@ -88,14 +88,17 @@ function step(dt) {
 }
 
 // The state, for a director: what the bot holds and where everything is.
-let lastReport = 0, changed = true;
+// `run` and `seq` let the server keep the newest of two reports in flight.
+let lastReport = 0, changed = true, seq = 0;
+const run = Math.random().toString(36).slice(2);
 function report(now) {
   if (!changed && now - lastReport < 1000) return;
   changed = false; lastReport = now;
   const r = v => Math.round(v * 100) / 100;
-  const state = { holding, sorted, wrong, picked, keys, bot: { x: r(bot.x), y: r(bot.z) },
+  const state = { run, seq: ++seq, holding, sorted, wrong, picked, keys, bot: { x: r(bot.x), y: r(bot.z) },
     balls: balls.map(b => ({ colour: b.colour, x: r(b.x), y: r(b.z) })) };
-  fetch('/state', { method: 'POST', body: JSON.stringify(state) }).catch(() => {});
+  fetch('/state', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(state) }).catch(() => {});
 }
 
 // ---------- a small WebGL renderer: boxes, spheres and discs, lit from above ----------

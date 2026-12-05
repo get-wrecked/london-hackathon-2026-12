@@ -95,9 +95,11 @@ while time.time() - start < seconds:
             step = None
             time.sleep(1.0)
     elif now - last >= SAY_AGAIN:           # the same step: say it again, the other way
-        said ^= 1
-        last = now
-        prompt(words[said])
+        if prompt(words[said ^ 1]):         # not sent: tried again at the next look
+            said ^= 1
+            last = now
+        else:
+            time.sleep(1.0)
     time.sleep(LOOK)
 
 try:
