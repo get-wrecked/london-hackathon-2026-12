@@ -94,7 +94,7 @@ with gi_policy.Session.from_env() as session:          # connected: nothing runs
 - **Input** comes to `apply` one edge at a time: `Action(kind="button", name="KeyW", pressed=True)`, `kind="move"` with `dx` and `dy`, or `kind="axis"` (the wheel). Key names are `KeyboardEvent.code` names, mouse buttons `MouseLeft`, `MouseRight`. Return `False` to refuse a key your game doesn't use: it isn't held, and comes again while GI holds it. `apply` runs on the session's thread, so guard your state with a lock.
 - **Steering** from inside the game: `gi_policy.Steer().send("Pick up the red ball")` returns at once and sends the newest text in the background. [PROMPTS.md](../PROMPTS.md) has how to word and time it, and what makes a game easy for GI.
 
-[`tidy_bot.py`](examples/python/tidy_bot.py) is the director pattern from [`../tidy-bot`](../tidy-bot) built into a game: it knows the moment a ball is picked up, so it sends the next step's instruction then, with nothing to poll.
+[`tidy_bot.py`](examples/python/tidy_bot.py) is the director pattern from [`../tidy-bot`](../tidy-bot) built into a game: it knows the moment a ball is picked up, so it sends the next step's instruction then, with nothing to poll. It also draws only the step's ball or bin in colour and the rest grey, which took balls in the right bin from 64% to 95% on `london` (`--no-highlight` turns it off, to compare).
 
 ```bash
 python3 session.py run --actions examples/python/tidy_actions.json --seconds 120 -- python3 examples/python/tidy_bot.py --show

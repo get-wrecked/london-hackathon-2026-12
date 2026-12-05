@@ -54,6 +54,7 @@ One prompt for the whole task ("Pick up the balls and put each one in the bin of
 - **Sent the moment the step changes.** A second late loses about a third of the gain.
 - **Said again every few seconds, in a second wording.** A prompt that stands fades, and saying it differently counts as a change.
 - **One target until the step is done.** Asking for whichever ball is nearest at each moment makes it dither.
+- **Only the target in colour.** The page picks the ball to fetch, then the bin to carry it to, and draws every other ball and bin grey until its turn. It reports the target, and the director names the same one. Of everything here, this did the most (see below). Add `?plain` to the address to keep everything in colour, to compare.
 
 The game has to say where things stand. Here the page posts its state to the server that served it (look for `report` in the page), and the director reads it from there. Any browser game can do the same in a few lines.
 
@@ -71,7 +72,16 @@ From the same tests:
 
 ## What it did
 
-Three runs of 60 seconds each. One run each, so a lean, not a measurement.
+**On `london`, with the SDK version of the same game** ([`sdk/examples/python/tidy_bot.py`](../sdk/examples/python/tidy_bot.py), directed the same way): runs of 90 seconds each.
+
+| Director | Runs | Right bin | Wrong bin | Right |
+| --- | --- | --- | --- | --- |
+| Everything in colour | 3 | 16 | 9 | 64% |
+| Only the target in colour | 4 | 54 | 3 | 95% |
+
+With only the target lit it also sorted more than twice as many: about 13 balls a run, against about 5. A handful of runs, so a strong lean rather than a precise number.
+
+**Earlier, on an older GI model, before the highlight.** Three runs of 60 seconds each. One run each, so a lean, not a measurement.
 
 | Run | Picked up | Right bin | Wrong bin |
 | --- | --- | --- | --- |

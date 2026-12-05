@@ -14,6 +14,8 @@ bin, because it follows what earlier tests of GI found works:
   change: a standing prompt fades.
 - One target until that step is done: switching the ball asked for every time
   another one comes nearer makes it dither.
+- Only the target in colour. The page chooses the target, greys every other
+  ball and bin, and reports it; the director names the same one.
 
 The game tells the director where things stand: the page posts its state to
 the server that serves it (`serve.py`), and the director reads it from there.
@@ -61,6 +63,8 @@ def next_step(s):
         target = None
         c = s["holding"]
         return (f"Carry the ball to the {c} bin", f"Drop the ball in the {c} bin")
+    if "target" in s:                       # the page chooses the ball, and lights it
+        target = s["target"]
     balls = s.get("balls") or []
     if not any(b["colour"] == target for b in balls):
         # Choose the nearest ball, and keep to it until something is picked up.

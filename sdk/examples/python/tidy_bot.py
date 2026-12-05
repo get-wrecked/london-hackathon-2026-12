@@ -13,14 +13,19 @@ rules it follows, from earlier tests of GI:
   then "Carry the ball to the red bin";
 - sent the moment the step changes;
 - said again every four seconds, in a second wording;
-- one target until that step is done.
+- one target until that step is done;
+- only the thing named is in colour: the other balls and bins are grey until
+  it is their turn. This did the most: on london, in 90 s runs, 95% of balls
+  went to the right bin (54 of 57), against 64% (16 of 25) with everything
+  in colour.
 
     cargo build --release -p policy_sdk_ffi
     python3 session.py run --actions examples/python/tidy_actions.json --seconds 120 \\
         -- python3 examples/python/tidy_bot.py --show
 
 --show opens a window with what the policy sees (tkinter; leave it off where
-there is none). --no-director leaves the instruction alone, to compare.
+there is none). --no-director leaves the instruction alone, and
+--no-highlight keeps everything in colour, to compare.
 """
 
 import argparse
@@ -37,6 +42,7 @@ FLOOR, GRID = (233, 228, 218), (220, 214, 202)
 BOT_R, BALL_R, BIN, MAT = 13, 8, 18, 15
 SPEED = 120.0                         # pixels a second, at 512 wide
 HZ = 30
+GREY = (178, 174, 166)              # what is not the step's target
 SAY_AGAIN = 4.0
 MOVES = {"KeyW": (0, -1), "KeyS": (0, 1), "KeyA": (-1, 0), "KeyD": (1, 0),
          "ArrowUp": (0, -1), "ArrowDown": (0, 1), "ArrowLeft": (-1, 0), "ArrowRight": (1, 0)}
@@ -73,6 +79,7 @@ class Tidy:
         self.held = set()
         self.bot = [width / 2, height / 2]
         self.holding = None
+        self.target = None                      # the colour of the step's ball or bin: the rest are grey
         self.sorted = self.wrong = self.picked = self.keys = 0
         names = list(COLOURS)
         random.shuffle(names)
@@ -149,20 +156,29 @@ class Tidy:
             c.rect(x, 0, x + 1, self.h, GRID)
         for y in range(0, self.h, 32):
             c.rect(0, y, self.w, y + 1, GRID)
-        for b in self.bins:
-            tint = tuple(v + (255 - v) * 6 // 10 for v in COLOURS[b["colour"]])
-            c.disc(b["mx"], b["my"], MAT, tint)
-            c.rect(b["x"] - BIN, b["y"] - BIN, b["x"] + BIN, b["y"] + BIN, COLOURS[b["colour"]])
-            dark = tuple(v * 6 // 10 for v in COLOURS[b["colour"]])
-            c.rect(b["x"] - BIN * 0.65, b["y"] - BIN * 0.65, b["x"] + BIN * 0.65, b["y"] + BIN * 0.65, dark)
         return bytes(c.px)
+
+    def colour(self, colour, is_bin):
+        """A ball's or bin's colour as drawn: grey unless it is the step's
+        target (the bin while a ball is held, else the ball asked for).
+        Everything is in colour when nothing is targeted."""
+        if self.target is None:
+            return COLOURS[colour]
+        lit = is_bin == bool(self.holding) and colour == self.target
+        return COLOURS[colour] if lit else GREY
 
     def render(self):
         c = Canvas(self.w, self.h, FLOOR)
         c.px[:] = self.background
+        for b in self.bins:
+            colour = self.colour(b["colour"], True)
+            c.disc(b["mx"], b["my"], MAT, tuple(v + (255 - v) * 6 // 10 for v in colour))
+            c.rect(b["x"] - BIN, b["y"] - BIN, b["x"] + BIN, b["y"] + BIN, colour)
+            dark = tuple(v * 6 // 10 for v in colour)
+            c.rect(b["x"] - BIN * 0.65, b["y"] - BIN * 0.65, b["x"] + BIN * 0.65, b["y"] + BIN * 0.65, dark)
         for ball in self.balls:
             c.disc(ball["x"] + 2, ball["y"] + 3, BALL_R, (205, 199, 188))
-            c.disc(ball["x"], ball["y"], BALL_R, COLOURS[ball["colour"]])
+            c.disc(ball["x"], ball["y"], BALL_R, self.colour(ball["colour"], False))
         x, y = self.bot
         c.disc(x + 2, y + 3, BOT_R, (205, 199, 188))
         c.disc(x, y, BOT_R, (91, 100, 112))
@@ -178,8 +194,8 @@ class Tidy:
 class Director:
     """The game's own director: the instruction for the step it is at."""
 
-    def __init__(self, game, steer):
-        self.game, self.steer = game, steer
+    def __init__(self, game, steer, highlight=True):
+        self.game, self.steer, self.highlight = game, steer, highlight
         self.target = None          # the ball asked for, until one is picked up
         self.words, self.said, self.last = None, 0, 0.0
 
@@ -197,6 +213,9 @@ class Director:
 
     def tick(self, now):
         words = self.next_step()
+        if self.highlight:                          # light only what the step names
+            g = self.game
+            g.target = g.holding or self.target
         if words != self.words:                     # a new step: say it now
             self.words, self.said, self.last = words, 0, now
             self.steer.send(words[0])
@@ -230,6 +249,7 @@ def main():
     parser = argparse.ArgumentParser(description="Tidy Bot, played by the policy through the SDK.")
     parser.add_argument("--show", action="store_true", help="open a window with what the policy sees")
     parser.add_argument("--no-director", action="store_true", help="leave the instruction alone")
+    parser.add_argument("--no-highlight", action="store_true", help="keep every ball and bin in colour")
     args = parser.parse_args()
 
     with gi_policy.Session.from_env() as session:
@@ -242,7 +262,7 @@ def main():
         if not args.no_director and not steer.enabled:
             print("No session to steer (the mock has none; `session.py run` makes one): "
                   "playing without a director.", file=sys.stderr)
-        director = None if args.no_director or not steer.enabled else Director(game, steer)
+        director = None if args.no_director or not steer.enabled else Director(game, steer, not args.no_highlight)
         window = None
         if args.show:
             try:
