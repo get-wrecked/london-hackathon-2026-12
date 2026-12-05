@@ -35,10 +35,13 @@ def read_state():
 
 def prompt(text):
     """Send `text` to GI. False, with the reason printed, when gi-remote did not
-    take it: not running, not ready, or the prompt refused."""
+    take it: not there, not running, not ready, stuck, or the prompt refused."""
     try:
         done = subprocess.run([gi_remote, "prompt", text], stdout=subprocess.DEVNULL,
-                              stderr=subprocess.PIPE, text=True)
+                              stderr=subprocess.PIPE, text=True, timeout=3)
+    except subprocess.TimeoutExpired:   # gi-remote stuck: let the run go on
+        print("       not sent: gi-remote took over 3 s to answer", flush=True)
+        return False
     except OSError as error:            # no gi-remote at that path
         print(f"       not sent: {error}", flush=True)
         return False
