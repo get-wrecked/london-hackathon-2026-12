@@ -29,21 +29,14 @@ Over HTTPS the address is `https://github.com/get-wrecked/london-hackathon-2026-
 
 ### 2. Download gi-remote
 
-Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`, from the release that goes with your model (next). Unzip it: a double-click in Finder makes a folder named after the zip, beside it, usually in `Downloads`. Inside are the program, its full guide (`README.md`) and an example actions file.
+Get the zip for your computer from this repository's [Releases](../../releases) page: `gi-remote-<version>-macos-arm64.zip` or `gi-remote-<version>-windows-x64.zip`, from the release named in [Which build](#which-build), next. Unzip it: a double-click in Finder makes a folder named after the zip, beside it, usually in `Downloads`. Inside are the program, its full guide (`README.md`) and an example actions file.
 
 #### Which build
 
-GI's policy servers are moving to a new protocol, and a build of gi-remote, or of the SDK, speaks only one of the two. Use the pair that goes with the model the organisers name:
+Use gi-remote [dev #103](../../releases/tag/gi-remote-dev-103), the [`sdk`](sdk) folder for the SDK, and the `london` model. Older builds of gi-remote speak a different protocol from GI's servers.
 
-| Model | gi-remote | SDK folder | In your `.env` |
-| --- | --- | --- | --- |
-| `biquette-04`, today's servers | [dev #99](../../releases/tag/gi-remote-dev-99) | [`sdk-fallback`](sdk-fallback) | `GI_MODEL_ID=biquette-04-bf16-b1` |
-| `london`, the new servers | [dev #103](../../releases/tag/gi-remote-dev-103) | [`sdk`](sdk) | `GI_MODEL_ID=london` |
-
-- **Not told?** Start with dev #99 and `biquette-04`: it is the one GI serves today.
-- **Name the model in `.env`** (step 5), so neither build picks a model of the other protocol by itself.
-- **The wrong pair** stops as it connects, with a `handshake failed` error (from the SDK, one ending `another protocol shape`). Switch to the other row.
-- **`Model 'london' not found`** means the new servers aren't up yet: use the first row.
+- **Name the model in `.env`** (step 5): `GI_MODEL_ID=london`.
+- **An older build** stops as it connects, with a `handshake failed` error. Download dev #103.
 - `gi-remote list-models` lists the models your key can use.
 
 ### 3. Put it where your tools find it
@@ -100,7 +93,8 @@ Then put your key in it, and the model from [Which build](#which-build):
 
 ```text
 GI_API_KEY=your-key
-GI_MODEL_ID=biquette-04-bf16-b1
+GI_MODEL_ID=london
+GI_REGION=europe-west2
 ```
 
 - **Keep `.env` here, at the top, and never inside `starter` or any folder you serve.** A web server hands out every file in the folder it serves, hidden ones too.
@@ -198,7 +192,7 @@ cargo build --release
 python3 session.py mock --seconds 20 -- python3 examples/python/demo.py
 ```
 
-Its [README](sdk/README.md) goes from there to a real session. [`sdk-fallback`](sdk-fallback) is the same kit for today's servers: pick the folder that goes with your model, as in [Which build](#which-build).
+Its [README](sdk/README.md) goes from there to a real session.
 
 ## What to know
 

@@ -16,8 +16,8 @@ Most problems show up as one line from gi-remote. If your agent started it, that
 | --- | --- | --- |
 | `No GI API key` | No `.env` with `GI_API_KEY` was found from the folder gi-remote was started in, or the folders above it. | Put the `.env` at the top of this repository, and open your agent there or in a folder below. |
 | `The key in … was refused` | GI did not accept the key in that file. | Check the key, and that the file named is the one you meant. |
-| `handshake failed: ...`, often ending `another protocol shape` | Your gi-remote, or SDK folder, speaks the other protocol from the model's servers. | Use the pair for your model in [Which build](README.md#which-build). |
-| `Model 'london' not found` | The new servers aren't up yet. | Use `biquette-04` and its pair, in [Which build](README.md#which-build). |
+| `handshake failed: ...`, often ending `another protocol shape` | Your gi-remote is an older build, or the model isn't `london`. | Use gi-remote dev #103 and `GI_MODEL_ID=london`, as in [Which build](README.md#which-build). |
+| `Model 'london' not found` | Your key can't use the `london` model. | `gi-remote list-models` lists the models it can use. Ask the organisers. |
 | `No monitors found` | The screen is locked, or the app you run in has no Screen Recording permission. | Unlock, or grant it in System Settings > Privacy & Security, then quit and reopen the app. |
 | `Could not initialize input` | No Accessibility permission (macOS). | Grant it to the same app. Browser games don't need it. |
 | `No window matches …`, followed by a list | The title you gave matches no window. | Pick from the list. |

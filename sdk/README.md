@@ -2,7 +2,7 @@
 
 Put GI inside a game, a simulator or a tool of your own. Your program hands GI the pictures it draws, and gets back the model's keys and mouse as its own input: nothing on your screen is captured and nothing is typed into your computer. That is the difference from `gi-remote`, which watches a window and presses real keys.
 
-> **Which SDK folder?** This one, `sdk`, is for the **new policy servers**: the `london` model, with gi-remote **dev #103**. For today's servers (`biquette-04`, with gi-remote dev #99) use [`../sdk-fallback`](../sdk-fallback), which has the same examples. A build speaks one protocol only: see [Which build](../README.md#which-build) in the main README.
+> This SDK goes with the `london` model, and with gi-remote **dev #103** if you use both: see [Which build](../README.md#which-build) in the main README.
 
 ## What's here
 
@@ -144,7 +144,7 @@ That is for macOS and Linux; on Windows, link `target/release/policy_sdk_ffi.dll
 
 | What you see | What it means | What to do |
 | --- | --- | --- |
-| `handshake failed: ... another protocol shape` | This SDK and the model's servers speak different protocols. | Use [`../sdk-fallback`](../sdk-fallback) for `biquette-04`, this folder for `london`. |
+| `handshake failed: ... another protocol shape` | The model you asked for speaks a different protocol from this SDK. | Put `GI_MODEL_ID=london` in `.env`, or pass `--model london`. |
 | `libpolicy_sdk_ffi... not found` | The C library isn't built, or is somewhere else. | `cargo build --release` here, or set `GI_SDK_LIB` to the library's path. |
 | `No GI API key` | No key in the environment or the nearest `.env`. | Put `GI_API_KEY=` in the `.env` at the top of the repository, and run from inside the repository. |
 | The session starts but GI does nothing | Every step is arriving too late: the round trip to the server is over about 100 ms. | Ask for a region near you: `--region europe-west2`, or `GI_REGION=europe-west2` in `.env`. |
