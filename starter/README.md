@@ -1,15 +1,8 @@
-# Starter games
+# Starter game
 
-Two one-file browser games to try GI on. Each shows, in a line at the top, what the page was sent, so a screenshot tells you whether GI's input is arriving. Neither loads anything from outside.
+**Target Range** ([`index.html`](index.html)), a one-file browser game to try GI on, at `localhost:5173`. GI moves the pointer onto a target and clicks: aiming and clicking is what GI does best. The line at the top counts hits, shots and pointer moves, so a screenshot tells you whether GI's input is arriving. Nothing is loaded from outside.
 
-| Game | Address | What GI does |
-| --- | --- | --- |
-| **Flag Run** ([`index.html`](index.html)) | `localhost:5173` | Moves a blue square with W, A, S and D, or the arrow keys, onto a green flag. Each flag is a point. |
-| **Target Range** ([`target-range.html`](target-range.html)) | `localhost:5173/target-range.html` | Moves the pointer onto a target and clicks. The top line counts hits, shots and pointer moves. |
-
-Start with Flag Run to see the keyboard working, then Target Range: aiming and clicking is what GI does best.
-
-## Run them
+## Run it
 
 From the top of the repository:
 
@@ -23,9 +16,7 @@ Any static server does, as long as it listens on this computer only: `--bind 127
 
 Open your agent at the top of the repository, where your `.env` is, then:
 
-> Have GI play the web game at localhost:5173. The goal is to move the blue square onto the green flag, with W, A, S and D. Give it a 5 minute limit, check on it every 20 seconds, and tell me the score each time.
-
-> Now have GI play the web game at localhost:5173/target-range.html. It is a target range: move the pointer onto a red and white target and click to shoot it. Tell GI the left mouse button shoots. Give it a 5 minute limit, check on it every 20 seconds, and tell me the hits and shots each time.
+> Have GI play the web game at localhost:5173. It is a target range: move the pointer onto a red and white target and click to shoot it. Tell GI the left mouse button shoots. Give it a 5 minute limit, check on it every 20 seconds, and tell me the hits and shots each time.
 
 > GI seems stuck. Look at a screenshot, tell me what you see, and give it a better instruction.
 
